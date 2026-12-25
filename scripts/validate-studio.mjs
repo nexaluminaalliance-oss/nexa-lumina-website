@@ -30,3 +30,10 @@ console.log("PASS: Gateway module syntax");
 console.log("PASS: required Studio and Hekima controls");
 console.log("PASS: public client contains no provider key or direct DeepSeek call");
 console.log("PASS: gateway reads server-side secret and enforces input length");
+
+assert.match(html, /x-studio-access-token/, "Studio must send the private access token");
+assert.match(worker, /env\\.STUDIO_ACCESS_TOKEN/, "Worker must require the Studio access token");
+assert.match(worker, /MAX_BODY_BYTES/, "Worker must enforce a total request-size limit");
+assert.match(worker, /AbortSignal\\.timeout/, "Provider calls must have a timeout");
+assert.match(worker, /access-control-allow-headers.*x-studio-access-token/, "CORS must allow the access-token header");
+console.log("PASS: private gateway token and request guardrails are present");
