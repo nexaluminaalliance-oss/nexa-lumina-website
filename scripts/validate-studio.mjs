@@ -17,7 +17,7 @@ assert.match(html, /nla-hekima-studio-request\.v1/, "Missing versioned Hekima re
 assert.match(html, /hekima-creative-request\.json/, "Missing portable request export");
 assert.doesNotMatch(html, /api\.deepseek\.com|DEEPSEEK_API_KEY/, "Provider credentials or direct provider calls must not appear in public browser code");
 assert.match(worker, /env\.DEEPSEEK_API_KEY/, "Gateway must read the provider key from a server-side secret");
-assert.match(worker, /input\\.brief\\.length\\s*>\\s*12000/, "Gateway must enforce a request size limit");
+assert.ok(worker.includes("input.brief.length>12000"), "Gateway must enforce a request size limit");
 assert.match(html, /id="audioFile"/, "Missing audio import control");
 assert.match(html, /id="addLyric"/, "Missing timed lyric editor");
 assert.match(html, /audio:audioData\?/, "Project must persist imported audio");
@@ -32,8 +32,8 @@ console.log("PASS: public client contains no provider key or direct DeepSeek cal
 console.log("PASS: gateway reads server-side secret and enforces input length");
 
 assert.match(html, /x-studio-access-token/, "Studio must send the private access token");
-assert.match(worker, /env\\.STUDIO_ACCESS_TOKEN/, "Worker must require the Studio access token");
+assert.ok(worker.includes("env.STUDIO_ACCESS_TOKEN"), "Worker must require the Studio access token");
 assert.match(worker, /MAX_BODY_BYTES/, "Worker must enforce a total request-size limit");
-assert.match(worker, /AbortSignal\\.timeout/, "Provider calls must have a timeout");
+assert.ok(worker.includes("AbortSignal.timeout(25000)"), "Provider calls must have a timeout");
 assert.match(worker, /access-control-allow-headers.*x-studio-access-token/, "CORS must allow the access-token header");
 console.log("PASS: private gateway token and request guardrails are present");
