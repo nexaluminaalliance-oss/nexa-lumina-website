@@ -18,6 +18,13 @@ assert.match(html, /hekima-creative-request\.json/, "Missing portable request ex
 assert.doesNotMatch(html, /api\.deepseek\.com|DEEPSEEK_API_KEY/, "Provider credentials or direct provider calls must not appear in public browser code");
 assert.match(worker, /env\.DEEPSEEK_API_KEY/, "Gateway must read the provider key from a server-side secret");
 assert.match(worker, /input\.brief\.length > 12000/, "Gateway must enforce a request size limit");
+assert.match(html, /id="audioFile"/, "Missing audio import control");
+assert.match(html, /id="addLyric"/, "Missing timed lyric editor");
+assert.match(html, /audio:audioData\?/, "Project must persist imported audio");
+assert.match(html, /lyrics\}\}/, "Project must persist lyric timing");
+assert.match(html, /Synchronised WebM export completed/, "Missing audio/video export completion path");
+assert.match(html, /Kikuyu characters are supported/, "Missing Unicode lyric guidance");
+
 console.log("PASS: Studio inline JavaScript syntax");
 console.log("PASS: Gateway module syntax");
 console.log("PASS: required Studio and Hekima controls");
