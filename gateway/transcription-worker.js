@@ -10,6 +10,25 @@ const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_AUDIO_BYTES + 128 * 1024;
 const UPSTREAM = "https://api.sunbird.ai/tasks/audio/transcriptions";
 
+async function readBodyLimited(request, maxBytes) {
+  if (!request.body) return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) { await reader.cancel(); throw new Error('request_too_large'); }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
+  return body;
+}
 function json(body, status, origin) {
   return new Response(JSON.stringify(body), {
     status,
@@ -30,6 +49,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const allowed = env.ALLOWED_ORIGIN || DEFAULT_ORIGIN;
     if (origin !== allowed) return new Response("Origin not allowed", { status: 403 });
+    if (new URL(request.url).pathname !== "/transcribe") return json({ error: "not_found" }, 404, allowed);
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: {
@@ -53,8 +73,14 @@ export default {
     }
 
     let form;
-    try { form = await request.formData(); }
-    catch { return json({ error: "invalid_multipart", message: "Send an audio file as multipart form data." }, 400, allowed); }
+    try {
+      const body = await readBodyLimited(request, MAX_REQUEST_BYTES);
+      const boundedRequest = new Request(request.url, { method: 'POST', headers: request.headers, body });
+      form = await boundedRequest.formData();
+    } catch (error) {
+      if (error?.message === 'request_too_large') return json({ error: 'request_too_large', message: 'Audio must be 25 MB or smaller.' }, 413, allowed);
+      return json({ error: 'invalid_multipart', message: 'Send an audio file as multipart form data.' }, 400, allowed);
+    }
 
     const audio = form.get("audio");
     if (!(audio instanceof File) || audio.size < 1) return json({ error: "audio_required", message: "Choose an audio file." }, 400, allowed);
