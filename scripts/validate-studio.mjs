@@ -17,7 +17,7 @@ assert.match(html, /nla-hekima-studio-request\.v1/, "Missing versioned Hekima re
 assert.match(html, /hekima-creative-request\.json/, "Missing portable request export");
 assert.doesNotMatch(html, /api\.deepseek\.com|DEEPSEEK_API_KEY/, "Provider credentials or direct provider calls must not appear in public browser code");
 assert.match(worker, /env\.DEEPSEEK_API_KEY/, "Gateway must read the provider key from a server-side secret");
-assert.match(worker, /input\.brief\.length > 12000/, "Gateway must enforce a request size limit");
+assert.match(worker, /input\\.brief\\.length\\s*>\\s*12000/, "Gateway must enforce a request size limit");
 assert.match(html, /id="audioFile"/, "Missing audio import control");
 assert.match(html, /id="addLyric"/, "Missing timed lyric editor");
 assert.match(html, /audio:audioData\?/, "Project must persist imported audio");
