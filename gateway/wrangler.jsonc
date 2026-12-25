@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nla-gikuyu-transcriber",
+  "main": "./transcription-worker.js",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://nexaluminaalliance-oss.github.io"
+  }
+}
