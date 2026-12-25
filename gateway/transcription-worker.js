@@ -80,13 +80,13 @@ export default {
       const boundedRequest = new Request(request.url, { method: 'POST', headers: forwardedHeaders, body });
       form = await boundedRequest.formData();
     } catch (error) {
-      if (error?.message === 'request_too_large') return json({ error: 'request_too_large', message: 'Audio must be 25 MB or smaller.' }, 413, allowed);
+      if (error?.message === 'request_too_large') return json({ error: 'request_too_large', message: 'Audio must be 20 MB or smaller.' }, 413, allowed);
       return json({ error: 'invalid_multipart', message: 'Send an audio file as multipart form data.' }, 400, allowed);
     }
 
     const audio = form.get("audio");
     if (!(audio instanceof File) || audio.size < 1) return json({ error: "audio_required", message: "Choose an audio file." }, 400, allowed);
-    if (audio.size > MAX_AUDIO_BYTES) return json({ error: "audio_too_large", message: "Audio must be 25 MB or smaller." }, 413, allowed);
+    if (audio.size > MAX_AUDIO_BYTES) return json({ error: "audio_too_large", message: "Audio must be 20 MB or smaller." }, 413, allowed);
 
     const name = (audio.name || "").toLowerCase();
     const type = (audio.type || "").toLowerCase();
