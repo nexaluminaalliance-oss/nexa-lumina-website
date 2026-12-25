@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nla-gikuyu-transcriber",
+  "name": "dawn-hat-cfcf",
   "main": "./transcription-worker.js",
   "compatibility_date": "2026-12-25",
   "workers_dev": true,
