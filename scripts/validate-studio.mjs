@@ -1,13 +1,14 @@
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 
 const html = fs.readFileSync("studio/index.html", "utf8");
 const worker = fs.readFileSync("gateway/worker.js", "utf8");
 const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
 assert.equal(scripts.length, 1, "Studio must contain exactly one inline application script");
 new vm.Script(scripts[0], { filename: "studio-inline.js" });
-new vm.SourceTextModule(worker, { identifier: "gateway/worker.js" });
+execFileSync(process.execPath, ["--input-type=module", "--check"], { input: worker, stdio: ["pipe", "pipe", "pipe"] });
 
 for (const id of ["c", "play", "stop", "scrub", "imageBtn", "textBtn", "save", "open", "export", "hekimaTask", "hekimaBrief", "prepareHekima"]) {
   assert.match(html, new RegExp('id="' + id + '"'), "Missing required UI control: " + id);
