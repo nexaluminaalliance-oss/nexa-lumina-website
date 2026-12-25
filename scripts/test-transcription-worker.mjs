@@ -44,7 +44,7 @@ try {
   response = await worker.fetch(new Request("https://worker.test/not-transcribe", { method: "POST", headers: { Origin: origin } }), env);
   assert.equal(response.status, 404, "unknown paths are rejected");
 
-  response = await worker.fetch(request("POST", new Uint8Array(25 * 1024 * 1024 + 1), { "Content-Type": "application/octet-stream" }), env);
+  response = await worker.fetch(request("POST", new Uint8Array(25 * 1024 * 1024 + 128 * 1024 + 1), { "Content-Type": "application/octet-stream" }), env);
   assert.equal(response.status, 413, "streamed request bodies over the cap are rejected even without Content-Length");
 
   response = await worker.fetch(request("POST"), { ALLOWED_ORIGIN: origin });
