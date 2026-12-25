@@ -17,7 +17,12 @@ assert.match(html, /nla-hekima-studio-request\.v1/, "Missing versioned Hekima re
 assert.match(html, /hekima-creative-request\.json/, "Missing portable request export");
 assert.doesNotMatch(html, /api\.deepseek\.com|DEEPSEEK_API_KEY/, "Provider credentials or direct provider calls must not appear in public browser code");
 assert.match(worker, /env\.DEEPSEEK_API_KEY/, "Gateway must read the provider key from a server-side secret");
-assert.match(worker, /input\.brief\.length > 12000/, "Gateway must enforce a request size limit");
+assert.match(worker, /MAX_BRIEF_CHARS = 12000/, "Gateway must enforce a brief size limit");
+assert.match(worker, /MAX_BODY_BYTES = 16 \\* 1024/, "Gateway must enforce a body size limit");
+assert.match(worker, /TURNSTILE_SECRET_KEY/, "Gateway must require server-side challenge verification");
+assert.match(worker, /verifyTurnstile\\(/, "Gateway must verify challenge tokens server-side");
+assert.match(worker, /AbortController/, "Gateway must bound network requests with timeouts");
+assert.match(worker, /max_tokens:1200/, "Gateway must cap response tokens");
 console.log("PASS: Studio inline JavaScript syntax");
 console.log("PASS: Gateway module syntax");
 console.log("PASS: required Studio and Hekima controls");
