@@ -1,0 +1,26 @@
+name: Validate NLA Studio integration
+on:
+  pull_request:
+    paths:
+      - "studio/**"
+      - "gateway/**"
+      - "scripts/validate-studio.mjs"
+      - ".github/workflows/studio-integration-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "studio/**"
+      - "gateway/**"
+      - "scripts/validate-studio.mjs"
+      - ".github/workflows/studio-integration-check.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate Studio and gateway source
+        run: node scripts/validate-studio.mjs
