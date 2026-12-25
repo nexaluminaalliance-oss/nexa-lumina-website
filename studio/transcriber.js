@@ -22,7 +22,7 @@
   if(!selected)return;
   const url=(endpoint?.value||'').trim();
   if(!url){status.textContent='Enter the secure gateway URL first.';return;}
-  if(selected.size>25*1024*1024){status.textContent='Audio exceeds the 25 MB service limit.';return;}
+  if(selected.size>20*1024*1024){status.textContent='Audio exceeds the 20 MB service limit.';return;}
   button.disabled=true;status.textContent='Sending audio to Sunbird AI for Gĩkũyũ transcription…';
   try{
    const form=new FormData();form.append('audio',selected,selected.name);form.append('language','kik');form.append('timestamps','true');
