@@ -1,6 +1,9 @@
 (()=> {
  const $=id=>document.getElementById(id);
- const file=$('audioFile'),button=$('transcribeBtn'),status=$('transcribeStatus');
+ const file=$('audioFile'),button=$('transcribeBtn'),status=$('transcribeStatus'),endpoint=$('transcribeEndpoint');
+ const savedEndpoint=(()=>{try{return sessionStorage.getItem('nla-transcribe-endpoint')||''}catch{return ''}})();
+ if(endpoint)endpoint.value=savedEndpoint;
+ endpoint?.addEventListener('change',()=>{try{sessionStorage.setItem('nla-transcribe-endpoint',endpoint.value.trim())}catch{}});
  let selected=null,segments=[];
  file.addEventListener('change',e=>{selected=e.target.files?.[0]||null;button.disabled=!selected;});
  function render(){
@@ -17,7 +20,7 @@
  }
  button.addEventListener('click',async()=>{
   if(!selected)return;
-  const url=($('transcribeEndpoint')?.value||'').trim();
+  const url=(endpoint?.value||'').trim();
   if(!url){status.textContent='Enter the secure gateway URL first.';return;}
   if(selected.size>25*1024*1024){status.textContent='Audio exceeds the 25 MB service limit.';return;}
   button.disabled=true;status.textContent='Sending audio to Sunbird AI for Gĩkũyũ transcription…';
@@ -31,11 +34,11 @@
    else {
     const full=String(result.audio_transcription||'').normalize('NFC').trim();
     if(!full)throw new Error('The service returned no transcript.');
-    const duration=Number(result.duration_seconds)||120;
-    segments=[{text:full,start:0,end:duration}];
+    const duration=Number(result.duration_seconds)||Number($('audio').duration)||1;
+    segments=[{text:full,start:0,end:Math.max(0.1,Math.min(duration,Number($('audio').duration)||duration))}];
    }
    render();status.textContent='Draft ready: '+segments.length+' segments. Correct every line and timing before adding it to the video.';
-  }catch(error){status.textContent='Transcription failed: '+error.message;}
+  }catch(error){status.textContent='Transcription failed: '+String(error.message||'Unknown error').slice(0,220);}
   finally{button.disabled=!selected;}
  });
  $('applyTranscript').addEventListener('click',()=>{
