@@ -6,7 +6,7 @@
  * Optional Cloudflare Rate Limiting binding: TRANSCRIBE_LIMITER
  */
 const DEFAULT_ORIGIN = "https://nexaluminaalliance-oss.github.io";
-const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_AUDIO_BYTES + 128 * 1024;
 const UPSTREAM = "https://api.sunbird.ai/tasks/audio/transcriptions";
 
@@ -64,7 +64,7 @@ export default {
     if (!env.SUNBIRD_API_TOKEN) return json({ error: "provider_not_configured", message: "Transcription provider is not configured." }, 503, allowed);
 
     const length = Number(request.headers.get("Content-Length") || 0);
-    if (length && length > MAX_REQUEST_BYTES) return json({ error: "request_too_large", message: "Audio must be 25 MB or smaller." }, 413, allowed);
+    if (length && length > MAX_REQUEST_BYTES) return json({ error: "request_too_large", message: "Audio must be 20 MB or smaller." }, 413, allowed);
 
     if (env.TRANSCRIBE_LIMITER) {
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -75,7 +75,9 @@ export default {
     let form;
     try {
       const body = await readBodyLimited(request, MAX_REQUEST_BYTES);
-      const boundedRequest = new Request(request.url, { method: 'POST', headers: request.headers, body });
+      const forwardedHeaders = new Headers(request.headers);
+      forwardedHeaders.delete('content-length');
+      const boundedRequest = new Request(request.url, { method: 'POST', headers: forwardedHeaders, body });
       form = await boundedRequest.formData();
     } catch (error) {
       if (error?.message === 'request_too_large') return json({ error: 'request_too_large', message: 'Audio must be 25 MB or smaller.' }, 413, allowed);
