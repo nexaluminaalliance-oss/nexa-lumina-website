@@ -25,6 +25,10 @@ assert.ok(worker.includes("readLimitedBody"), "Gateway must enforce the body cap
 assert.ok(worker.includes("STUDIO_RATE_LIMITER.limit"), "Gateway must apply a server-side rate limit");
 assert.ok(worker.includes("verifyTurnstile"), "Gateway must verify Turnstile tokens server-side");
 assert.ok(worker.includes("TURNSTILE_SECRET_KEY"), "Gateway must require the Turnstile secret");
+const wrangler = fs.readFileSync("gateway/wrangler.toml", "utf8");
+assert.ok(wrangler.includes('name = "STUDIO_RATE_LIMITER"'), "Wrangler must bind the rate limiter");
+assert.ok(wrangler.includes('required = ["DEEPSEEK_API_KEY", "TURNSTILE_SECRET_KEY"]'), "Wrangler must declare required Worker secrets");
+assert.ok(wrangler.includes("period = 60"), "Rate limit period must be supported by Cloudflare");
 assert.ok(html.includes("turnstile/v0/api.js"), "Studio must load the Turnstile client");
 assert.ok(html.includes("REPLACE_WITH_TURNSTILE_SITE_KEY"), "Studio must require explicit Turnstile site-key configuration");
 assert.ok(html.includes("audio:audioData?"), "Project must persist imported audio");
