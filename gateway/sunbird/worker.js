@@ -34,7 +34,8 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const allowed = env.ALLOWED_ORIGIN || DEFAULT_ORIGIN;
     if (origin !== allowed) return new Response("Origin not allowed", { status: 403 });
-    if (new URL(request.url).pathname === "/health" && request.method === "GET") return json({ ok: true, service: "sunbird-transcriber", checks: { sunbird_token_configured: !!env.SUNBIRD_API_TOKEN, rate_limiter_configured: !!env.TRANSCRIBE_LIMITER && typeof env.TRANSCRIBE_LIMITER.limit === "function" }, note: "Configuration presence only; provider credentials are not authenticated by this check." }, 200, allowed);\n    if (new URL(request.url).pathname !== "/transcribe") return json({ error: "not_found" }, 404, allowed);
+    if (new URL(request.url).pathname === "/health" && request.method === "GET") return json({ ok: true, service: "sunbird-transcriber", checks: { sunbird_token_configured: !!env.SUNBIRD_API_TOKEN, rate_limiter_configured: !!env.TRANSCRIBE_LIMITER && typeof env.TRANSCRIBE_LIMITER.limit === "function" }, note: "Configuration presence only; provider credentials are not authenticated by this check." }, 200, allowed);
+    if (new URL(request.url).pathname !== "/transcribe") return json({ error: "not_found" }, 404, allowed);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       "access-control-allow-origin": allowed, "access-control-allow-methods": "GET, POST, OPTIONS",
       "access-control-allow-headers": "content-type", "access-control-max-age": "86400", "vary": "Origin"
