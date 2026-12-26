@@ -10,7 +10,7 @@ assert.equal(scripts.length, 1, "Studio must contain exactly one inline applicat
 new vm.Script(scripts[0], { filename: "studio-inline.js" });
 execFileSync(process.execPath, ["--input-type=module", "--check"], { input: worker, stdio: ["pipe", "pipe", "pipe"] });
 
-for (const id of ["c", "play", "stop", "scrub", "imageBtn", "textBtn", "save", "open", "export", "hekimaTask", "hekimaBrief", "hekimaEndpoint", "saveHekimaEndpoint", "prepareHekima", "audioFile", "addLyric"]) {
+for (const id of ["c", "play", "stop", "scrub", "imageBtn", "textBtn", "save", "open", "export", "exportProgress", "exportStatus", "shareVideo", "hekimaTask", "hekimaBrief", "hekimaEndpoint", "saveHekimaEndpoint", "prepareHekima", "audioFile", "addLyric"]) {
   assert.match(html, new RegExp('id="' + id + '"'), "Missing required UI control: " + id);
 }
 assert.ok(html.includes("nla-hekima-studio-request.v1"), "Missing versioned gateway request schema");
@@ -34,6 +34,44 @@ assert.ok(html.includes("REPLACE_WITH_TURNSTILE_SITE_KEY"), "Studio must require
 assert.ok(html.includes("audio:audioData?"), "Project must persist imported audio");
 assert.ok(html.includes("lyrics}}"), "Project must persist lyric timing");
 assert.ok(html.includes("Synchronised WebM export completed"), "Missing audio/video export completion path");
+assert.ok(html.includes("D=d.duration"), "Project duration must not be capped when restored");
+assert.ok(html.includes("if(!Number.isFinite(duration)||duration<=0)"), "Imported audio duration must be finite and positive");
+assert.ok(!html.includes("Math.min(120,"), "Studio audio and project durations must not be capped at 120 seconds");
+assert.ok(html.includes("f.size>20*1024*1024"), "Audio import must retain the 20 MB limit");
+assert.ok(html.includes("const mimeCandidates=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']"), "WebM MIME candidates must be checked in VP9, VP8, generic order");
+assert.ok(html.includes("mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type))"), "Export must select a runtime-supported WebM MIME type");
+assert.ok(html.includes("if(!mime)return msg('This browser does not support WebM video export.')"), "Export must report when no WebM MIME type is supported");
+assert.ok(html.includes("hasAudio?audio.currentTime:(now-startedAt)/1000"), "Soundtrack exports must use audio time while silent exports use elapsed time");
+assert.ok(html.includes("exportButton.disabled=true") && html.includes("exportButton.disabled=false"), "Export must disable and restore the export button");
+assert.ok(html.includes("exportProgress.value=percent") && html.includes("exportStatus.textContent='Exporting video: '+percent+'%'"), "Export progress must be updated while recording");
+const exportHandler = html.slice(html.indexOf("$('export').onclick"), html.indexOf("const TURNSTILE_SITE_KEY"));
+assert.ok(exportHandler.includes("recorder.onerror=event=>fail(") && exportHandler.includes("catch(error){fail(error)}"), "Recorder and export failures must reach the shared failure path");
+assert.ok(exportHandler.includes("const requestStop=()=>") && exportHandler.includes("try{recorder.stop()}"), "Stopping recording must be separate from finalizing export data");
+assert.ok(exportHandler.includes("recorder.onstop=finalize"), "Export data must finalize from the recorder onstop event");
+const requestStop = exportHandler.slice(exportHandler.indexOf("const requestStop="), exportHandler.indexOf("const finalize="));
+const finalize = exportHandler.slice(exportHandler.indexOf("const finalize="), exportHandler.indexOf("\n try{", exportHandler.indexOf("const finalize=")));
+assert.ok(exportHandler.indexOf("recorder.ondataavailable=") < exportHandler.indexOf("recorder.onstop=finalize") && finalize.includes("new Blob(chunks") && !requestStop.includes("new Blob(chunks"), "The final Blob must be created only by the onstop finalizer, not while requesting stop");
+assert.ok(exportHandler.includes("if(finalized)return") && exportHandler.includes("recordingStarted=false,stopRequested=false,finalized=false"), "Export finalization and error reporting must be guarded against duplicates");
+const cleanup = exportHandler.slice(exportHandler.indexOf("const cleanup="), exportHandler.indexOf("const armStopTimeout="));
+assert.ok(exportHandler.includes("setTimeout(()=>{if(!finalized)cleanup(pendingError||new Error('The recorder did not stop in time.'))},5000"), "A missing onstop event must still trigger cleanup");
+for (const step of [
+  "runCleanupStep(()=>cancelAnimationFrame(frameId))",
+  "runCleanupStep(()=>{if(stopTimer!==null)clearTimeout(stopTimer)});",
+  "runCleanupStep(()=>{if(stream)stream.getTracks()",
+  "runCleanupStep(()=>audio.pause())",
+  "runCleanupStep(()=>{exportButton.disabled=false});",
+  "runCleanupStep(()=>{exportProgress.hidden=true});",
+  "runCleanupStep(()=>at(0))",
+]) {
+  assert.ok(cleanup.includes(step), "Cleanup must isolate failure of " + step);
+}
+assert.ok(cleanup.includes("catch(trackError){noteCleanupError(trackError)}"), "A track stop error must not prevent stopping remaining tracks");
+assert.ok(cleanup.includes("const runCleanupStep=operation=>{try{operation()}catch(cleanupError){noteCleanupError(cleanupError)}}"), "Cleanup operation failures must be captured without skipping later cleanup");
+const shareHandler = html.slice(html.indexOf("$('shareVideo').onclick"), html.indexOf("$('export').onclick"));
+assert.ok(shareHandler.includes("navigator.canShare({files})"), "Video sharing must check file-share support");
+assert.ok(shareHandler.indexOf("navigator.canShare({files})") < shareHandler.indexOf("navigator.share({files"), "File sharing must be capability-checked before calling share");
+assert.ok(shareHandler.includes("dl(exportedVideoBlob,filename)"), "Video download must remain the sharing fallback");
+assert.ok(html.includes("dl(new Blob([JSON.stringify(data())]"), "Project downloads must continue using the existing download helper");
 
 console.log("PASS: Studio inline JavaScript syntax");
 console.log("PASS: Gateway module syntax");
