@@ -38,6 +38,9 @@ assert.ok(html.includes("D=d.duration"), "Project duration must not be capped wh
 assert.ok(html.includes("if(!Number.isFinite(duration)||duration<=0)"), "Imported audio duration must be finite and positive");
 assert.ok(!html.includes("Math.min(120,"), "Studio audio and project durations must not be capped at 120 seconds");
 assert.ok(html.includes("f.size>20*1024*1024"), "Audio import must retain the 20 MB limit");
+assert.ok(html.includes("!/^audio\\/(mpeg|wav|x-wav)$/.test(f.type)&&!(/\\.(mp3|wav)$/i).test(f.name)"), "Audio import must reject unsupported file types");
+assert.ok(html.includes(".btn,.tool,.lyric-row input{min-height:44px}"), "Mobile editing controls must provide touch-sized targets");
+assert.ok(html.includes('id="audio" controls preload="metadata" style="width:100%;height:44px"'), "Native audio controls must be touch-sized");
 assert.ok(html.includes("const mimeCandidates=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']"), "WebM MIME candidates must be checked in VP9, VP8, generic order");
 assert.ok(html.includes("mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type))"), "Export must select a runtime-supported WebM MIME type");
 assert.ok(html.includes("if(!mime)return msg('This browser does not support WebM video export.')"), "Export must report when no WebM MIME type is supported");
@@ -92,3 +95,4 @@ assert.ok(sunbirdConfig.includes('required = ["SUNBIRD_API_TOKEN"]'));
 assert.ok(sunbirdConfig.includes('name = "TRANSCRIBE_LIMITER"'));
 console.log("PASS: Sunbird Worker and transcription client syntax");
 console.log("PASS: reviewed transcript connects to Studio lyric timeline");
+execFileSync(process.execPath, ["scripts/test-studio-playback.mjs"], { stdio: "inherit" });
