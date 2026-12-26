@@ -2,7 +2,9 @@ name = "dawn-hat-cfcf"
 main = "worker.js"
 compatibility_date = "2026-12-26"
 
-# Anonymous public client protection. This is approximate per Cloudflare location.
+[secrets]
+required = ["DEEPSEEK_API_KEY", "TURNSTILE_SECRET_KEY"]
+
 [[ratelimits]]
 name = "STUDIO_RATE_LIMITER"
 namespace_id = "91261226"
