@@ -2,7 +2,7 @@ const DEFAULT_ORIGIN="https://nexaluminaalliance-oss.github.io";
 const EXPECTED_HOSTNAME="nexaluminaalliance-oss.github.io";
 const MAX_BODY_BYTES=16*1024,UPSTREAM_TIMEOUT_MS=25000,TURNSTILE_TIMEOUT_MS=5000;
 const SYSTEM="You are a model provider serving Hekima's creative workspace. You are not Hekima's identity, authority, constitution, or governance layer. Kish is the human creative director and final decision-maker. Do not invent facts about supplied stories, people, places, or prior events. Separate supplied facts, inferences, creative suggestions, and unknowns. Offer practical, editable creative assistance. Never claim to have edited or rendered the project. Return concise structured JSON with keys: supplied_facts, inferences, suggestions, unknowns, next_step.";
-function json(body,status,origin){return new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":origin,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}})}
+function json(body,status,origin){return new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":origin,"access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}})}
 function errorResponse(code,status,origin){return json({ok:false,error:code},status,origin)}
 async function readLimitedBody(request){
  const reader=request.body?.getReader();if(!reader)throw new Error("empty_body");const chunks=[];let total=0;
@@ -16,8 +16,8 @@ async function verifyTurnstile(token,request,secret){
 export default{async fetch(request,env){
  const origin=env.ALLOWED_ORIGIN||DEFAULT_ORIGIN,requestOrigin=request.headers.get("Origin")||"";
  if(requestOrigin!==origin)return new Response("Origin not allowed",{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
- if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}});
- if(request.method!=="POST")return errorResponse("method_not_allowed",405,origin);
+ if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}});
+ if(request.method==="GET"&&new URL(request.url).pathname==="/health")return json({ok:true,service:"hekima-gateway",checks:{deepseek_key_configured:!!env.DEEPSEEK_API_KEY,turnstile_secret_configured:!!env.TURNSTILE_SECRET_KEY,rate_limiter_configured:!!env.STUDIO_RATE_LIMITER&&typeof env.STUDIO_RATE_LIMITER.limit==="function"},note:"Configuration presence only; provider credentials are not authenticated by this check."},200,origin);\n if(request.method!=="POST")return errorResponse("method_not_allowed",405,origin);
  if(!env.DEEPSEEK_API_KEY)return errorResponse("provider_not_configured",503,origin);
  if(!env.TURNSTILE_SECRET_KEY)return errorResponse("challenge_not_configured",503,origin);
  if(!env.STUDIO_RATE_LIMITER||typeof env.STUDIO_RATE_LIMITER.limit!=="function")return errorResponse("rate_limit_not_configured",503,origin);
