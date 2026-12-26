@@ -41,3 +41,16 @@ console.log("PASS: required Studio and Hekima controls");
 console.log("PASS: public client contains no provider key or direct DeepSeek call");
 console.log("PASS: gateway size cap, timeout and sanitised errors");
 console.log("PASS: audio, timed lyrics, project save and WebM export paths");
+
+const transcriber = fs.readFileSync("studio/transcriber.js", "utf8");
+new vm.Script(transcriber, { filename: "studio-transcriber.js" });
+assert.ok(html.includes("nla-transcript-apply"), "Transcript approval must connect to the lyric timeline");
+assert.ok(html.includes('border:1px solid var(--l)'), "Transcriber input CSS must be valid");
+const sunbirdWorker = fs.readFileSync("gateway/sunbird/worker.js", "utf8");
+execFileSync(process.execPath, ["--input-type=module", "--check"], { input: sunbirdWorker, stdio: ["pipe", "pipe", "pipe"] });
+const sunbirdConfig = fs.readFileSync("gateway/sunbird/wrangler.toml", "utf8");
+assert.ok(sunbirdConfig.includes('name = "nla-sunbird-transcriber"'));
+assert.ok(sunbirdConfig.includes('required = ["SUNBIRD_API_TOKEN"]'));
+assert.ok(sunbirdConfig.includes('name = "TRANSCRIBE_LIMITER"'));
+console.log("PASS: Sunbird Worker and transcription client syntax");
+console.log("PASS: reviewed transcript connects to Studio lyric timeline");
