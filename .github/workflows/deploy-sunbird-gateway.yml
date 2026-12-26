@@ -1,0 +1,25 @@
+name: Deploy Sunbird transcription gateway
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "gateway/sunbird/**"
+      - ".github/workflows/deploy-sunbird-gateway.yml"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: gateway/sunbird
+          command: deploy
+          secrets: |
+            SUNBIRD_API_TOKEN
+        env:
+          SUNBIRD_API_TOKEN: ${{ secrets.SUNBIRD_API_TOKEN }}
