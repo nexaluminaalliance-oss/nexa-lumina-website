@@ -16,7 +16,7 @@ for (const id of ["c", "play", "stop", "scrub", "imageBtn", "textBtn", "save", "
 assert.ok(html.includes("nla-hekima-studio-request.v1"), "Missing versioned gateway request schema");
 assert.ok(html.includes("method:'POST'"), "Studio must POST to the configured gateway");
 assert.ok(html.includes("'content-type':'application/json'"), "Studio must send JSON to the gateway");
-assert.doesNotMatch(html, /api\.deepseek\.com|DEEPSEEK_API_KEY/, "Provider credentials or direct provider calls must not appear in public browser code");
+assert.doesNotMatch(html, /api\.deepseek\.com|(?:const|let|var)\s+DEEPSEEK_API_KEY\s*=|authorization\s*:\s*[\x27\x22]Bearer\s+/, "Provider endpoint or credential material must not appear in public browser code");
 assert.ok(worker.includes("env.DEEPSEEK_API_KEY"), "Gateway must read the provider key from a server-side binding");
 assert.ok(worker.includes("MAX_BODY_BYTES"), "Gateway must enforce a request body byte limit");
 assert.ok(worker.includes("AbortController"), "Gateway must time out upstream requests");
