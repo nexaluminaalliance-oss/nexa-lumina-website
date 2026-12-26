@@ -21,6 +21,12 @@ assert.ok(worker.includes("env.DEEPSEEK_API_KEY"), "Gateway must read the provid
 assert.ok(worker.includes("MAX_BODY_BYTES"), "Gateway must enforce a request body byte limit");
 assert.ok(worker.includes("AbortController"), "Gateway must time out upstream requests");
 assert.ok(worker.includes("provider_unavailable"), "Gateway must return sanitised provider errors");
+assert.ok(worker.includes("readLimitedBody"), "Gateway must enforce the body cap while streaming");
+assert.ok(worker.includes("STUDIO_RATE_LIMITER.limit"), "Gateway must apply a server-side rate limit");
+assert.ok(worker.includes("verifyTurnstile"), "Gateway must verify Turnstile tokens server-side");
+assert.ok(worker.includes("TURNSTILE_SECRET_KEY"), "Gateway must require the Turnstile secret");
+assert.ok(html.includes("turnstile/v0/api.js"), "Studio must load the Turnstile client");
+assert.ok(html.includes("REPLACE_WITH_TURNSTILE_SITE_KEY"), "Studio must require explicit Turnstile site-key configuration");
 assert.ok(html.includes("audio:audioData?"), "Project must persist imported audio");
 assert.ok(html.includes("lyrics}}"), "Project must persist lyric timing");
 assert.ok(html.includes("Synchronised WebM export completed"), "Missing audio/video export completion path");
