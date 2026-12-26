@@ -1,0 +1,12 @@
+name = "dawn-hat-cfcf"
+main = "worker.js"
+compatibility_date = "2026-12-26"
+
+# Anonymous public client protection. This is approximate per Cloudflare location.
+[[ratelimits]]
+name = "STUDIO_RATE_LIMITER"
+namespace_id = "91261226"
+
+[ratelimits.simple]
+limit = 10
+period = 60
