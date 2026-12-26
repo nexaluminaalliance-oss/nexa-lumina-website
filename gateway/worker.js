@@ -17,7 +17,8 @@ export default{async fetch(request,env){
  const origin=env.ALLOWED_ORIGIN||DEFAULT_ORIGIN,requestOrigin=request.headers.get("Origin")||"";
  if(requestOrigin!==origin)return new Response("Origin not allowed",{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}});
- if(request.method==="GET"&&new URL(request.url).pathname==="/health")return json({ok:true,service:"hekima-gateway",checks:{deepseek_key_configured:!!env.DEEPSEEK_API_KEY,turnstile_secret_configured:!!env.TURNSTILE_SECRET_KEY,rate_limiter_configured:!!env.STUDIO_RATE_LIMITER&&typeof env.STUDIO_RATE_LIMITER.limit==="function"},note:"Configuration presence only; provider credentials are not authenticated by this check."},200,origin);\n if(request.method!=="POST")return errorResponse("method_not_allowed",405,origin);
+ if(request.method==="GET"&&new URL(request.url).pathname==="/health")return json({ok:true,service:"hekima-gateway",checks:{deepseek_key_configured:!!env.DEEPSEEK_API_KEY,turnstile_secret_configured:!!env.TURNSTILE_SECRET_KEY,rate_limiter_configured:!!env.STUDIO_RATE_LIMITER&&typeof env.STUDIO_RATE_LIMITER.limit==="function"},note:"Configuration presence only; provider credentials are not authenticated by this check."},200,origin);
+ if(request.method!=="POST")return errorResponse("method_not_allowed",405,origin);
  if(!env.DEEPSEEK_API_KEY)return errorResponse("provider_not_configured",503,origin);
  if(!env.TURNSTILE_SECRET_KEY)return errorResponse("challenge_not_configured",503,origin);
  if(!env.STUDIO_RATE_LIMITER||typeof env.STUDIO_RATE_LIMITER.limit!=="function")return errorResponse("rate_limit_not_configured",503,origin);
@@ -31,7 +32,16 @@ export default{async fetch(request,env){
  if(!await verifyTurnstile(input.turnstileToken,request,env.TURNSTILE_SECRET_KEY))return errorResponse("challenge_failed",403,origin);
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),UPSTREAM_TIMEOUT_MS);
  try{
-  const upstream=await fetch("https://api.deepseek.com/chat/completions",{method:"POST",signal:controller.signal,headers:{"authorization":"Bearer "+env.DEEPSEEK_API_KEY,"content-type":"application/json"},body:JSON.stringify({model:env.DEEPSEEK_MODEL||"deepseek-chat",messages:[{role:"system",content:SYSTEM},{role:"user",content:tasks[input.task]+"\n\nCREATIVE BRIEF:\n"+input.brief+"\n\nSTUDIO CONTEXT:\n"+JSON.stringify(input.context||{})+"\n\nCONSTRAINTS:\n"+JSON.stringify(input.constraints||[])}],response_format:{type:"json_object"},stream:false})});
+  const upstream=await fetch("https://api.deepseek.com/chat/completions",{method:"POST",signal:controller.signal,headers:{"authorization":"Bearer "+env.DEEPSEEK_API_KEY,"content-type":"application/json"},body:JSON.stringify({model:env.DEEPSEEK_MODEL||"deepseek-chat",messages:[{role:"system",content:SYSTEM},{role:"user",content:tasks[input.task]+"
+
+CREATIVE BRIEF:
+"+input.brief+"
+
+STUDIO CONTEXT:
+"+JSON.stringify(input.context||{})+"
+
+CONSTRAINTS:
+"+JSON.stringify(input.constraints||[])}],response_format:{type:"json_object"},stream:false})});
   if(!upstream.ok)return errorResponse("provider_unavailable",502,origin);let data;try{data=await upstream.json()}catch{return errorResponse("provider_response_invalid",502,origin)}
   const content=data?.choices?.[0]?.message?.content;if(typeof content!=="string")return errorResponse("provider_response_missing",502,origin);
   try{return json({ok:true,result:JSON.parse(content),usage:data.usage||null},200,origin)}catch{return errorResponse("provider_json_invalid",502,origin)}
