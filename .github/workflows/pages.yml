@@ -24,6 +24,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Configure Turnstile public site key
+        env:
+          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
+        run: |
+          if [ -z "$TURNSTILE_SITE_KEY" ]; then
+            echo "TURNSTILE_SITE_KEY GitHub secret is required."
+            exit 1
+          fi
+          sed -i "s/REPLACE_WITH_TURNSTILE_SITE_KEY/$TURNSTILE_SITE_KEY/g" studio/index.html
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
