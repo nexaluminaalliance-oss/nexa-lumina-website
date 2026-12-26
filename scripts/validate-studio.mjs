@@ -5,10 +5,13 @@ import { execFileSync } from "node:child_process";
 
 const html = fs.readFileSync("studio/index.html", "utf8");
 const worker = fs.readFileSync("gateway/worker.js", "utf8");
+const transcriptionWorker = fs.readFileSync("gateway/transcription-worker.js", "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
 assert.equal(scripts.length, 1, "Studio must contain exactly one inline application script");
 new vm.Script(scripts[0], { filename: "studio-inline.js" });
 execFileSync(process.execPath, ["--input-type=module", "--check"], { input: worker, stdio: ["pipe", "pipe", "pipe"] });
+execFileSync(process.execPath, ["--input-type=module", "--check"], { input: transcriptionWorker, stdio: ["pipe", "pipe", "pipe"] });
+execFileSync(process.execPath, ["scripts/test-transcription-worker.mjs"], { stdio: "inherit" });
 
 for (const id of ["c", "play", "stop", "scrub", "imageBtn", "textBtn", "save", "open", "export", "hekimaTask", "hekimaBrief", "prepareHekima"]) {
   assert.match(html, new RegExp('id="' + id + '"'), "Missing required UI control: " + id);
@@ -27,6 +30,7 @@ assert.match(html, /Kikuyu characters are supported/, "Missing Unicode lyric gui
 
 console.log("PASS: Studio inline JavaScript syntax");
 console.log("PASS: Gateway module syntax");
+console.log("PASS: transcription gateway module syntax");
 console.log("PASS: required Studio and Hekima controls");
 console.log("PASS: public client contains no provider key or direct DeepSeek call");
 console.log("PASS: gateway reads server-side secret and enforces input length");
