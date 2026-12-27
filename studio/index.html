@@ -44,7 +44,7 @@ c.onpointerdown=e=>{if(run)return;let r=c.getBoundingClientRect(),x=(e.clientX-r
 function data(){return{format:'nla-studio-project',version:2,duration:D,stage:{width:960,height:540},layers:items.map(({img,...a})=>a),audio:audioData?{name:audioName,dataUrl:audioData}:null,lyrics}}function dl(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2500)}
 $('save').onclick=async()=>{
  if(!items.length&&!audioData&&!lyrics.length)return msg('Add audio, lyrics or a visual layer first.');
- const suggested=(audioName||'nla-studio-project').replace(/\\.[^.]+$/,'').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'')||'nla-studio-project';
+ const suggested=(audioName||'nla-studio-project').replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'')||'nla-studio-project';
  const entered=prompt('Name this project file:',suggested+'.json');
  if(entered===null)return;
  let filename=entered.trim().replace(/[\\\\/:*?"<>|]+/g,'-');
