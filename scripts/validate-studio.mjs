@@ -10,7 +10,7 @@ assert.equal(scripts.length, 1, "Studio must contain exactly one inline applicat
 new vm.Script(scripts[0], { filename: "studio-inline.js" });
 execFileSync(process.execPath, ["--input-type=module", "--check"], { input: worker, stdio: ["pipe", "pipe", "pipe"] });
 
-for (const id of ["c", "play", "stop", "scrub", "imageBtn", "textBtn", "save", "open", "export", "exportProgress", "exportStatus", "shareVideo", "hekimaTask", "hekimaBrief", "hekimaEndpoint", "saveHekimaEndpoint", "prepareHekima", "audioFile", "addLyric"]) {
+for (const id of ["c", "play", "stop", "scrub", "imageBtn", "textBtn", "save", "open", "newProject", "saveStatus", "export", "exportProgress", "exportStatus", "shareVideo", "hekimaTask", "hekimaBrief", "hekimaEndpoint", "saveHekimaEndpoint", "prepareHekima", "audioFile", "addLyric"]) {
   assert.match(html, new RegExp('id="' + id + '"'), "Missing required UI control: " + id);
 }
 assert.ok(html.includes("nla-hekima-studio-request.v1"), "Missing versioned gateway request schema");
@@ -32,9 +32,13 @@ assert.ok(wrangler.includes("period = 60"), "Rate limit period must be supported
 assert.ok(html.includes("turnstile/v0/api.js"), "Studio must load the Turnstile client");
 assert.ok(html.includes("REPLACE_WITH_TURNSTILE_SITE_KEY"), "Studio must require explicit Turnstile site-key configuration");
 assert.ok(html.includes("audio:audioData?"), "Project must persist imported audio");
-assert.ok(html.includes("lyrics}}"), "Project must persist lyric timing");
+assert.ok(html.includes("lyrics,playhead:t,selectedLayer:pick"), "Project must persist lyric timing and editing position");
+assert.ok(html.includes("audioBlob=f"), "Imported audio must be retained as a Blob for IndexedDB storage");
+assert.ok(html.includes("await window.NlaProjectStore.loadActiveProject()"), "Studio must restore the active project before editing");
+assert.ok(html.includes("visibilitychange") && html.includes("pagehide"), "Studio must flush pending saves on browser lifecycle changes");
+assert.ok(html.includes("markProjectDirty()"), "Studio project mutations must trigger autosave");
 assert.ok(html.includes("Synchronised WebM export completed"), "Missing audio/video export completion path");
-assert.ok(html.includes("D=d.duration"), "Project duration must not be capped when restored");
+assert.ok(html.includes("D=project.duration"), "Project duration must not be capped when restored");
 assert.ok(html.includes("if(!Number.isFinite(duration)||duration<=0)"), "Imported audio duration must be finite and positive");
 assert.ok(!html.includes("Math.min(120,"), "Studio audio and project durations must not be capped at 120 seconds");
 assert.ok(html.includes("f.size>20*1024*1024"), "Audio import must retain the 20 MB limit");
@@ -96,3 +100,4 @@ assert.ok(sunbirdConfig.includes('name = "TRANSCRIBE_LIMITER"'));
 console.log("PASS: Sunbird Worker and transcription client syntax");
 console.log("PASS: reviewed transcript connects to Studio lyric timeline");
 execFileSync(process.execPath, ["scripts/test-studio-playback.mjs"], { stdio: "inherit" });
+execFileSync(process.execPath, ["scripts/test-studio-persistence.mjs"], { stdio: "inherit" });

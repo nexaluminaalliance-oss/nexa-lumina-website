@@ -115,9 +115,47 @@ const document = {
   querySelector: selector => selector === ".head .pill" ? pill : null,
   createElement: tag => new Element(tag),
 };
+const savedRecords = new Map();
+const restoredAudioBlob = new Blob(["restored soundtrack"], { type: "audio/mpeg" });
+let activeProjectId = "restored-project";
+savedRecords.set(activeProjectId, {
+  id: activeProjectId,
+  revision: 4,
+  audioBlob: restoredAudioBlob,
+  audioName: "restored.mp3",
+  playhead: 12,
+  selectedLayer: "restored-title",
+  project: {
+    format: "nla-studio-project",
+    version: 2,
+    duration: 77,
+    layers: [{
+      id: "restored-title",
+      type: "text",
+      name: "Restored scene",
+      text: "Restored scene",
+      w: 300,
+      h: 90,
+      k: [
+        { t: 0, x: 100, y: 150, s: 1, r: 0, o: 1 },
+        { t: 77, x: 480, y: 270, s: 1, r: 0, o: 1 },
+      ],
+    }],
+    lyrics: [],
+  },
+});
 const window = {
   addEventListener() {},
   dispatchEvent() {},
+  NlaProjectStore: {
+    async saveProject(record) {
+      savedRecords.set(record.id, structuredClone(record));
+      activeProjectId = record.id;
+    },
+    async loadActiveProject() {
+      return activeProjectId ? structuredClone(savedRecords.get(activeProjectId)) : null;
+    },
+  },
 };
 const sandbox = {
   document,
@@ -128,6 +166,7 @@ const sandbox = {
   FileReader: FileReaderMock,
   Image: class {},
   Blob,
+  atob,
   URL: {
     createObjectURL(blob) {
       if (blob.type === "application/json") savedProjectBlob = blob;
@@ -150,6 +189,7 @@ const sandbox = {
   console,
 };
 vm.runInNewContext(application, sandbox, { filename: "studio-inline.js" });
+await new Promise(resolve => setImmediate(resolve));
 
 function advanceFrame(timestamp) {
   const next = rafCallbacks.entries().next().value;
@@ -161,10 +201,19 @@ function advanceFrame(timestamp) {
 
 const audio = getElement("audio");
 const audioInput = getElement("audioFile");
+assert.equal(Number(getElement("scrub").max), 77, "Startup should restore the saved project duration");
+assert.equal(Number(getElement("scrub").value), 12, "Startup should restore the saved playhead");
+assert.equal(audio.src, "data:audio/mpeg;base64,c29uZw==", "Startup should restore the soundtrack Blob");
+assert.equal(getElement("layers").children.length, 1, "Startup should restore scene layers and keyframes");
+assert.equal(getElement("chosen").textContent, "Restored scene", "Startup should restore the selected scene layer");
+const shortSong = Object.assign(new Blob(["wav"], { type: "audio/wav" }), {
+  name: "short-song.wav",
+  dataUrl: "data:audio/wav;base64,d2F2",
+});
 audio.duration = 91.5;
 audioInput.onchange({
   target: {
-    files: [{ name: "short-song.wav", type: "audio/wav", size: 2_000_000 }],
+    files: [shortSong],
     value: "short-song.wav",
   },
 });
@@ -172,15 +221,21 @@ audio.onloadedmetadata();
 assert.equal(Number(getElement("scrub").max), 91.5, "WAV files should import with their decoded duration");
 
 audio.duration = 247.25;
+const fullSong = Object.assign(new Blob(["complete mp3"], { type: "audio/mpeg" }), {
+  name: "full-song.mp3",
+  dataUrl: "data:audio/mpeg;base64,c29uZw==",
+});
 audioInput.onchange({
   target: {
-    files: [{ name: "full-song.mp3", type: "audio/mpeg", size: 4_000_000 }],
+    files: [fullSong],
     value: "full-song.mp3",
   },
 });
 audio.onloadedmetadata();
+await new Promise(resolve => setImmediate(resolve));
 assert.equal(Number(getElement("scrub").max), 247.25, "Imports must retain songs longer than 120 seconds");
 assert.match(getElement("audioInfo").textContent, /247\.3 seconds/, "The full duration must be shown");
+assert.equal(savedRecords.get(activeProjectId).audioBlob.type, "audio/mpeg", "Autosave should store the imported File as an audio Blob");
 const importedSource = audio.src;
 audioInput.onchange({
   target: { files: [{ name: "oversize.mp3", type: "audio/mpeg", size: 21_000_000 }], value: "oversize.mp3" },
@@ -248,6 +303,7 @@ assert.equal(savedProject.duration, 247.25, "Saved projects should retain the fu
 assert.equal(savedProject.lyrics[0].start, 240, "Saved projects should retain lyric start timing");
 assert.equal(savedProject.lyrics[0].end, 245, "Saved projects should retain lyric end timing");
 
+const projectIdsBeforeImport = new Set(savedRecords.keys());
 getElement("projectFile").onchange({
   target: {
     files: [{ text: async () => JSON.stringify(savedProject) }],
@@ -259,6 +315,10 @@ assert.equal(Number(scrub.max), 247.25, "Reopened projects should restore the fu
 assert.equal(audio.src, "data:audio/mpeg;base64,c29uZw==", "Reopened projects should restore the soundtrack");
 assert.equal(getElement("lyricList").children[0].children[0].value, "Final chorus", "Reopened projects should restore lyric text");
 assert.equal(Number(getElement("lyricList").children[0].children[1].value), 240, "Reopened projects should restore lyric timing");
+assert.ok(savedRecords.size >= projectIdsBeforeImport.size + 1, "Import should create a separately saved project");
+assert.ok([...projectIdsBeforeImport].every(id => savedRecords.has(id)), "Import must retain the previously saved project");
+assert.ok(!projectIdsBeforeImport.has(activeProjectId), "Import must not overwrite the previously active project");
+assert.ok(savedRecords.get(activeProjectId).audioBlob instanceof Blob, "Autosaved projects should store the soundtrack as a Blob");
 
 audio.duration = Number.NaN;
 audioInput.onchange({
