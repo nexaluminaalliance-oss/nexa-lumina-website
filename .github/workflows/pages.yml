@@ -2,7 +2,7 @@ name: Deploy NLA Website to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "fix/studio-gateway-wrangler-working-directory"]
   workflow_dispatch:
 
 permissions:
