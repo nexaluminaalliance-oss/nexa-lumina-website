@@ -62,11 +62,7 @@ $('closeProject').onclick=()=>{
 $('save').onclick=async()=>{
  if(!items.length&&!audioData&&!lyrics.length)return msg('Add audio, lyrics or a visual layer first.');
  const suggested=(audioName||'nla-studio-project').replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'')||'nla-studio-project';
- const entered=prompt('Save as a NEW project version. Use a distinct filename (for example -v2, -v3). Existing files are never intentionally replaced without a separate confirmation:',suggested+'-v'+(Number(localStorage.getItem('nla_project_version')||'1')+1)+'.json');
- if(entered===null)return;
- let filename=entered.trim().replace(/[\\/:*?"<>|]+/g,'-');
- if(!filename)return msg('Enter a valid project filename.');
- if(!filename.toLowerCase().endsWith('.json'))filename+='.json';
+ const filename=suggested+'-v'+(Number(localStorage.getItem('nla_project_version')||'1')+1)+'.json';
  const blob=new Blob([JSON.stringify(data())],{type:'application/json'});
  try{
   if(typeof window.showSaveFilePicker==='function'){
