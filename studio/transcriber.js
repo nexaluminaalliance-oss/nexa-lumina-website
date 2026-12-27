@@ -5,8 +5,8 @@
  const DEFAULT_ENDPOINT='https://nla-sunbird-transcriber.asaphwangai.workers.dev';
  const savedEndpoint=(()=>{try{return localStorage.getItem(endpointKey)||sessionStorage.getItem('nla-transcribe-endpoint')||DEFAULT_ENDPOINT}catch{return DEFAULT_ENDPOINT}})();
  if(endpoint)endpoint.value=savedEndpoint;
- endpoint?.addEventListener('change',()=>{try{localStorage.setItem(endpointKey,endpoint.value.trim().replace(/\\/$/,''))}catch{}});
- endpoint?.addEventListener('blur',()=>{try{localStorage.setItem(endpointKey,endpoint.value.trim().replace(/\\/$/,''))}catch{}});
+ endpoint?.addEventListener('change',()=>{try{localStorage.setItem(endpointKey,endpoint.value.trim().replace(/\/$/,''))}catch{}});
+ endpoint?.addEventListener('blur',()=>{try{localStorage.setItem(endpointKey,endpoint.value.trim().replace(/\/$/,''))}catch{}});
  let selected=null,segments=[];
  file.addEventListener('change',e=>{selected=e.target.files?.[0]||null;button.disabled=!selected;});
  function render(){
