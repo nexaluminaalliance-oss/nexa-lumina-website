@@ -27,10 +27,11 @@ assert.ok(worker.includes("verifyTurnstile"), "Gateway must verify Turnstile tok
 assert.ok(worker.includes("TURNSTILE_SECRET_KEY"), "Gateway must require the Turnstile secret");
 const wrangler = fs.readFileSync("gateway/wrangler.toml", "utf8");
 assert.ok(wrangler.includes('name = "STUDIO_RATE_LIMITER"'), "Wrangler must bind the rate limiter");
-assert.ok(wrangler.includes('required = ["DEEPSEEK_API_KEY", "TURNSTILE_SECRET_KEY"]'), "Wrangler must declare required Worker secrets");
+assert.doesNotMatch(wrangler, /required\\s*=.*(?:DEEPSEEK_API_KEY|TURNSTILE_SECRET_KEY)/, "Initial Worker deployment must not require secrets before the first version exists");
 assert.ok(wrangler.includes("period = 60"), "Rate limit period must be supported by Cloudflare");
 assert.ok(html.includes("turnstile/v0/api.js"), "Studio must load the Turnstile client");
-assert.ok(html.includes("REPLACE_WITH_TURNSTILE_SITE_KEY"), "Studio must require explicit Turnstile site-key configuration");
+assert.ok(html.includes("0x4AAAAAAHCJJMzLS51hrQqF"), "Studio must contain the configured public Turnstile site key");
+assert.ok(html.includes("https://dawn-hat-cfcf.asaphwangai.workers.dev"), "Studio must default to the deployed Hekima gateway");
 assert.ok(html.includes("audio:audioData?"), "Project must persist imported audio");
 assert.ok(html.includes("lyrics}}"), "Project must persist lyric timing");
 assert.ok(html.includes("Synchronised WebM export completed"), "Missing audio/video export completion path");

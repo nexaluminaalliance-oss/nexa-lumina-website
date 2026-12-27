@@ -18,12 +18,21 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Deploy Worker and configure server-side secrets
+      - name: Deploy Worker before configuring secrets
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config gateway/wrangler.toml
+          workingDirectory: gateway
+          command: deploy --config wrangler.toml
+
+      - name: Upload server-side secrets and redeploy Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: gateway
+          command: deploy --config wrangler.toml
           secrets: |
             DEEPSEEK_API_KEY
             TURNSTILE_SECRET_KEY

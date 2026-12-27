@@ -2,7 +2,7 @@ name: Deploy NLA Website to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "fix/studio-gateway-wrangler-working-directory"]
   workflow_dispatch:
 
 permissions:
@@ -24,15 +24,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The Studio branch already contains its public Turnstile site key.
+      # Keep this optional for deployments from branches with a placeholder.
       - name: Configure Turnstile public site key
         env:
           TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
         run: |
-          if [ -z "$TURNSTILE_SITE_KEY" ]; then
-            echo "TURNSTILE_SITE_KEY GitHub secret is required."
-            exit 1
+          if [ -n "$TURNSTILE_SITE_KEY" ]; then
+            sed -i "s/REPLACE_WITH_TURNSTILE_SITE_KEY/$TURNSTILE_SITE_KEY/g" studio/index.html
           fi
-          sed -i "s/REPLACE_WITH_TURNSTILE_SITE_KEY/$TURNSTILE_SITE_KEY/g" studio/index.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
