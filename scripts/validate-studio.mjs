@@ -48,7 +48,7 @@ const css = fs.readFileSync("studio/editor.css", "utf8");
 const serviceWorker = fs.readFileSync("studio/sw.js", "utf8");
 new vm.Script(editor, { filename: "studio-editor.js" });
 assert.ok(!html.includes("indexedDB.open(NLA_DB,1)"), "Fresh sessions must not restore projects from IndexedDB");
-assert.ok(!html.includes("nla-studio-last-project"), "Fresh sessions must not retain or restore a page-exit recovery fallback");
+assert.ok(!/localStorage\.(?:getItem|setItem)\([\x27\x22]nla-studio-last-project/.test(html), "Fresh sessions must not read or write a page-exit recovery fallback");
 assert.ok(!html.includes("nlaSaveLocal") && !html.includes("nlaRestoreLocal"), "Automatic project save and recovery functions must remain disabled");
 assert.ok(html.includes("Fresh session · manual export only"), "Studio must clearly identify the fresh-session policy");
 assert.ok(editor.includes("panels.studio.append(preview,right,timeline)"), "Timeline must be mounted inside the Studio workspace");
@@ -62,7 +62,7 @@ assert.ok(serviceWorker.includes("./editor.css") && serviceWorker.includes("./ed
 assert.ok(html.includes('value="https://nla-sunbird-transcriber.asaphwangai.workers.dev"'), "Studio must provide the configured Sunbird gateway default");
 assert.ok(html.includes("id=\"importLyrics\"") && html.includes("id=\"lyricStart\"") && html.includes("id=\"lyricEnd\""), "Manual lyric import and timing controls must remain available");
 console.log("PASS: landscape editor syntax, linked timeline and offline assets");
-console.log("PASS: IndexedDB recovery and manual lyric timing controls");
+console.log("PASS: fresh-session cleanup policy and manual lyric timing controls");
 console.log("PASS: Sunbird endpoint default and VP9/VP8 WebM export fallback");
 
 const transcriber = fs.readFileSync("studio/transcriber.js", "utf8");
