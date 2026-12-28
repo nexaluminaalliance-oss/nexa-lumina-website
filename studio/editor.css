@@ -127,3 +127,36 @@ body.nla-editor-mode main.nla-editor-shell{display:block;max-width:1440px;paddin
  .nla-tab-panel[data-panel=lyrics] .nla-lyrics-layout>.sect{padding:13px}
 }
 @media(prefers-reduced-motion:reduce){.nla-tab-panel{animation:none}}
+
+/* Manual editing timeline controls */
+.nla-timeline-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0 12px;color:#c6d5df;font-size:11px}
+.nla-snap,.nla-zoom{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.nla-snap input{accent-color:#e5ad32;width:16px;height:16px}
+.nla-zoom input{width:105px;accent-color:#e5ad32}
+.nla-zoom span{min-width:22px;color:#e5ad32}
+.nla-timeline-help{color:#9eb2c0;font-size:10px}
+.nla-timeline-scroll{overflow-x:auto;overflow-y:hidden;padding-bottom:7px;scrollbar-color:#42617d #0b1e3d}
+.nla-time-ruler{height:20px;position:relative;min-width:100%;border-bottom:1px solid #31516f;margin-left:76px}
+.nla-time-ruler span{position:absolute;top:2px;transform:translateX(-50%);font-size:9px;color:#9eb2c0}
+.nla-track{position:relative;height:39px;margin:6px 0;border:1px solid #24466a;border-radius:7px;background:#07152f;overflow:hidden;min-width:100%}
+.nla-track-label{position:absolute;z-index:3;left:8px;top:12px;width:65px;color:#aabbd0;font-size:9px;font-weight:700;pointer-events:none}
+.nla-track-items{position:absolute;left:76px;top:0;bottom:0;width:calc(100% - 76px);background-image:linear-gradient(to right,rgba(125,158,184,.10) 1px,transparent 1px);background-size:10% 100%}
+.nla-clip{position:absolute;top:5px;bottom:5px;min-width:8px;border-radius:5px;background:#78a99a;border:1px solid #b4d5c8;color:#10243b;font-size:10px;font-weight:650;padding:4px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;touch-action:none;user-select:none}
+.nla-clip:active{cursor:grabbing}
+.nla-clip.lyric{background:#e2b85c;border-color:#f5d995;color:#33250c}
+.nla-trim{position:absolute;top:0;bottom:0;width:9px;z-index:2;cursor:ew-resize;background:rgba(16,36,59,.23)}
+.nla-trim-left{left:0;border-radius:5px 0 0 5px}
+.nla-trim-right{right:0;border-radius:0 5px 5px 0}
+.nla-playhead{position:absolute;z-index:4;top:0;bottom:0;width:2px;background:#e87555;pointer-events:none}
+.nla-timeline-range{position:absolute;z-index:5;left:76px;top:0;height:100%;opacity:0;cursor:crosshair;margin:0}
+.nla-audio-track .nla-track-items{display:flex;align-items:center;overflow:hidden}
+.nla-waveform{display:flex;align-items:center;justify-content:space-around;gap:2px;width:100%;height:100%;padding:3px 5px;color:#9eb2c0;font-size:9px;white-space:nowrap}
+.nla-waveform i{display:block;flex:1;min-width:2px;max-width:5px;border-radius:3px;background:linear-gradient(#e5ad32,#16a8f5);opacity:.9}
+.nla-tab-panel[data-panel=production] .nla-timeline{display:block!important;min-width:0}
+@media(max-width:760px),(orientation:portrait){
+ .nla-timeline-controls{gap:10px}
+ .nla-timeline-help{flex-basis:100%}
+ .nla-tab-panel[data-panel=production] .nla-timeline{display:block!important}
+ .nla-tab-panel[data-panel=production] .nla-timeline-scroll{overflow-x:auto}
+ .nla-tab-panel[data-panel=production] .nla-track{min-width:620px}
+}
