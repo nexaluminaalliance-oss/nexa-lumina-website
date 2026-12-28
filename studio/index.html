@@ -15,6 +15,71 @@ main>section{display:grid;gap:12px}
 .panel>.sect:last-child{grid-column:1/-1;border-top:1px solid var(--l)}
 main>section>.media{background:#17231f;border:1px solid var(--l);border-radius:10px;padding:14px;margin:0}
 @media(max-width:520px){main{padding:10px}.panel{display:grid;grid-template-columns:1fr}.panel>.sect{padding:12px;border-right:0!important}.panel>.assistant,.panel>.sect:last-child{grid-column:auto}.transport{gap:6px}}
+
+/* NLA Creative Studio refresh — expressive workspace, practical controls */
+:root{
+ --nla-navy:#10243b;--nla-navy-soft:#193650;--nla-blue:#277da1;
+ --nla-gold:#e2a83b;--nla-coral:#e87555;--nla-mint:#78a99a;
+ --nla-paper:#f3efe6;--nla-ink:#1c2b35;--nla-muted:#6e7b7c;
+ --nla-line:#d8d6cc;
+}
+body{background:#e9e5dc;color:var(--nla-ink)}
+.bar{height:64px;background:var(--nla-navy);border-bottom:3px solid var(--nla-gold);padding-inline:clamp(14px,3vw,34px)}
+.brand b{font-size:11px;letter-spacing:.16em}.brand small{font-size:9px;letter-spacing:.14em;color:#b9c8d1}
+.mark{background:var(--nla-gold);color:var(--nla-navy);border:0;font-weight:700}
+.status{color:#c4d2d9}
+main{max-width:1440px;padding:clamp(12px,2vw,26px);gap:18px}
+.head{align-items:flex-end;margin-bottom:4px}
+.eyebrow{color:#b46d28;letter-spacing:.2em;font-size:10px}
+.head h1{font:600 clamp(27px,4vw,42px)/1.05 Georgia,serif;color:var(--nla-navy);letter-spacing:-.035em}
+.pill{background:#fffaf0;border-color:#d8c7a3;color:#8c6327;font-weight:700}
+.stage{border:8px solid #fffdf8;border-radius:16px;background:#fffdf8;box-shadow:0 12px 34px rgba(24,39,48,.12)}
+.stage canvas{background:linear-gradient(135deg,#e9e1d2,#d7e3df)}
+.empty{color:#314f5a;padding:20px}
+.empty strong{font:600 25px Georgia,serif;color:var(--nla-navy)}
+.empty small{max-width:260px;color:#60747a}
+.transport{padding:12px 2px}
+.btn{background:var(--nla-navy);border:1px solid var(--nla-navy);border-radius:10px;padding:11px 15px;color:#fff;font-weight:700;transition:transform .15s,background .15s}
+.btn:active,.tool:active{transform:translateY(1px)}
+.btn.primary{background:var(--nla-coral);border-color:var(--nla-coral);color:#fff}
+.note,.help{color:#65757a;font-size:11px}
+.panel,.nla-bin,.nla-inspector,.nla-preview,.nla-timeline{background:#fffdf8;border:1px solid #d8d6cc;border-radius:14px;box-shadow:0 8px 24px rgba(24,39,48,.06)}
+.sect{padding:16px;border-color:#e7e2d8}
+.sect h2{font:600 19px Georgia,serif;color:var(--nla-navy)}
+.tools{gap:10px}
+.tool{background:#f2f4ef;border:1px solid #d6dfd8;border-radius:12px;color:var(--nla-ink);padding:14px}
+.tool span{color:#267d83;font-size:24px}
+.tool b{font-size:12px;color:var(--nla-navy)}
+.tool small{color:#65757a}
+.layer{background:#f2f4ef;color:var(--nla-ink);border:1px solid #e1e5df}
+.layer.sel{border:2px solid var(--nla-coral);background:#fff5ef}
+.fields label,.lyric-row{color:#64757b}
+.fields input,.lyric-row input,.assistant textarea,.assistant select,#transcribeEndpoint,#hekimaEndpoint{
+ background:#fff;border:1px solid #d5dcd8;color:var(--nla-ink);border-radius:9px
+}
+.assistant textarea{min-height:118px;background:#fff}
+.state .dot{background:#267d83}
+.nla-creative-desk{background:linear-gradient(115deg,#f9f1e4 0%,#edf4f1 55%,#f8eee8 100%);border:1px solid #d9d5c9;border-left:5px solid var(--nla-coral);border-radius:16px;padding:17px 19px;box-shadow:0 8px 24px rgba(24,39,48,.06)}
+.nla-creative-desk .assistant h2{font:600 23px Georgia,serif;color:var(--nla-navy)}
+.nla-creative-desk .assistant .help{color:#52666c}
+.nla-creative-desk .assistant textarea{min-height:92px}
+.nla-creative-desk .assistant .btn{background:var(--nla-coral);border-color:var(--nla-coral);min-width:190px}
+.nla-creative-desk #hekimaResult{background:#f5f7f4!important;color:#24343a!important;border-color:#d8dfd9!important}
+.nla-bin .sect + .sect,.nla-inspector .sect + .sect{border-top:1px solid #e7e2d8}
+.nla-timeline{background:#fffdf8}
+.nla-track{background:#edf0eb;border-color:#d7dfd9}
+.nla-track-label{color:#52666c}
+.nla-clip{background:#83b5a6;border-color:#5e9987;color:#142e35}
+.nla-clip.lyric{background:#f0c36c;border-color:#d6a64e;color:#3c2d15}
+.nla-playhead{background:var(--nla-coral)}
+@media(max-width:759px),(orientation:portrait){
+ body.nla-editor-mode main.nla-editor-shell{padding:12px;gap:13px}
+ body.nla-editor-mode .nla-creative-desk{padding:15px}
+ body.nla-editor-mode .nla-preview{background:transparent;border:0;box-shadow:none;overflow:visible;padding:0}
+ body.nla-editor-mode .nla-preview .stage{border-width:5px}
+ body.nla-editor-mode .nla-bin,body.nla-editor-mode .nla-inspector{overflow:visible}
+}
+
 </style></head><body>
 <header class="bar"><div class="brand"><span class="mark">N</span><div><b>NEXA LUMINA</b><small>STUDIO · EARLY ACCESS</small></div></div><span class="status" id="status">Local workspace</span></header>
 <main><section><div class="head"><div><p class="eyebrow">NEXA LUMINA · PRODUCTION DESK</p><h1>Make a lyrics video.</h1></div><span class="pill">New project</span></div><div class="stage"><canvas id="c" width="960" height="540"></canvas><div id="empty" class="empty"><strong>Your stage is ready.</strong><small>Add an image or text layer to begin.</small></div></div><div class="transport"><button class="btn primary" id="play">▶ Play</button><button class="btn" id="stop">■ Stop</button><span class="time"><b id="tm">0.0</b> / 5.0 sec</span><input id="scrub" type="range" min="0" max="5" step=".1" value="0" aria-label="Timeline"></div><p class="note">Add your soundtrack, arrange the prepared visuals, time the lyrics, then preview and export.</p>
