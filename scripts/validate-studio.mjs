@@ -51,7 +51,7 @@ assert.ok(!html.includes("indexedDB.open(NLA_DB,1)"), "Fresh sessions must not r
 assert.ok(!/localStorage\.(?:getItem|setItem)\([\x27\x22]nla-studio-last-project/.test(html), "Fresh sessions must not read or write a page-exit recovery fallback");
 assert.ok(!html.includes("nlaSaveLocal") && !html.includes("nlaRestoreLocal"), "Automatic project save and recovery functions must remain disabled");
 assert.ok(html.includes("Fresh session · manual export only"), "Studio must clearly identify the fresh-session policy");
-assert.ok(editor.includes("panels.studio.append(preview,right,timeline)"), "Timeline must be mounted inside the Studio workspace");
+assert.ok(editor.includes("panels.studio.append(preview,timeline,right)"), "Timeline must be mounted between preview and inspector in the Studio workspace");
 assert.ok(!editor.includes("production.append(timeline)"), "Timeline must not remain in the separate Production workspace");
 assert.ok(css.includes(".nla-tab-panel[data-panel=studio]>.nla-timeline{grid-column:1/-1"), "Timeline must span the Studio workspace beneath canvas and inspector");
 assert.ok(html.includes("video/webm;codecs=vp9") && html.includes("video/webm;codecs=vp8"), "Export must prefer VP9 then fall back to VP8");
