@@ -432,3 +432,45 @@ body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-timeline{
  }
  body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-inspector{order:3}
 }
+
+
+/* Persistent visual aid: keep the landscape preview in view while editing timeline and inspector. */
+body.nla-editor-mode .nla-tab-panel[data-panel=studio]{
+ overflow:visible;
+}
+body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-preview{
+ position:sticky;
+ top:78px;
+ z-index:8;
+ align-self:start;
+ background:#0b1e3d;
+ box-shadow:0 10px 28px rgba(0,0,0,.32);
+}
+body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-preview .stage{
+ width:min(100%, 960px);
+ aspect-ratio:16/9;
+ height:auto;
+ max-height:42vh;
+ object-fit:contain;
+ margin-inline:auto;
+}
+@media(max-width:760px),(orientation:portrait){
+ body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-preview{
+  top:72px;
+  padding:8px 8px 6px;
+  background:#07152f;
+  border:1px solid #28527a;
+  border-radius:10px;
+ }
+ body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-preview .head{margin-bottom:4px}
+ body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-preview .head h1{font-size:14px;margin:0}
+ body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-preview .stage{
+  width:min(100%, calc((100dvh - 190px) * 1.7778));
+  max-height:28vh;
+  aspect-ratio:16/9;
+  height:auto;
+  margin:4px auto;
+ }
+ body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-preview .transport{gap:5px}
+ body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-preview .note{display:none}
+}
