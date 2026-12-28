@@ -81,7 +81,7 @@ main{max-width:1440px;padding:clamp(12px,2vw,26px);gap:18px}
 }
 
 </style></head><body>
-<header class="bar"><div class="brand"><span class="mark">N</span><div><b>NEXA LUMINA</b><small>STUDIO · EARLY ACCESS</small></div></div><span class="status" id="status">Local workspace</span></header>
+<header class="bar"><div class="brand"><span class="mark">N</span><div><b>NEXA LUMINA</b><small>STUDIO · EARLY ACCESS</small></div></div><div style="display:flex;align-items:center;gap:10px"><span class="status" id="status">Local workspace</span><button id="exitStudio" type="button" aria-label="Exit Studio and start a fresh session" title="Exit Studio · Fresh session" style="width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--l);border-radius:50%;background:#203128;color:white;font-size:25px;line-height:1;touch-action:manipulation">×</button></div></header>
 <main><section><div class="head"><div><p class="eyebrow">NEXA LUMINA · PRODUCTION DESK</p><h1>Make a lyrics video.</h1></div><span class="pill">New project</span></div><div class="stage"><canvas id="c" width="960" height="540"></canvas><div id="empty" class="empty"><strong>Your stage is ready.</strong><small>Add an image or text layer to begin.</small></div></div><div class="transport"><button class="btn primary" id="play">▶ Play</button><button class="btn" id="stop">■ Stop</button><span class="time"><b id="tm">0.0</b> / 5.0 sec</span><input id="scrub" type="range" min="0" max="5" step=".1" value="0" aria-label="Timeline"></div><p class="note">Add your soundtrack, arrange the prepared visuals, time the lyrics, then preview and export.</p>
 <section class="sect media"><p class="eyebrow">AUDIO</p><h2>Soundtrack</h2><input id="audioFile" type="file" accept="audio/mpeg,audio/wav,audio/x-wav,.mp3,.wav"><div class="help" id="audioInfo">No audio loaded. MP3 or WAV, up to 20 MB.</div><audio id="audio" controls preload="metadata" style="width:100%;height:34px"></audio></section>
 <section class="sect media" id="transcriberPanel"><p class="eyebrow">GĨKŨYŨ TRANSCRIBER · 70/30</p><h2>Transcribe & review</h2><p class="help">The recogniser creates a draft. Listen, correct every line, then approve it into the timeline.</p><label class="help" for="transcribeEndpoint">Secure transcription gateway URL</label><input id="transcribeEndpoint" type="url" inputmode="url" value="https://nla-sunbird-transcriber.asaphwangai.workers.dev" placeholder="https://nla-sunbird-transcriber.asaphwangai.workers.dev" style="width:100%;background:#0f1913;border:1px solid var(--l);border-radius:7px;color:#f1f2ed;padding:9px;font:12px system-ui"><button class="btn primary" id="transcribeBtn" disabled>Transcribe soundtrack</button><p class="help" id="transcribeStatus">Load an MP3/WAV soundtrack above to begin. Gĩkũyũ is sent as language code kik.</p><div id="transcriptReview" class="lyric-list"></div><button class="btn" id="applyTranscript" disabled>Add reviewed lines to timeline</button></section>
@@ -225,6 +225,25 @@ audio.addEventListener('timeupdate',()=>{if(run&&Math.abs(audio.currentTime-t)>.
 const NLA_DB='nla-studio-local',NLA_STORE='projects';
 let nlaRestoring=true,nlaSaveTimer=0;
 function nlaOpenDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window))return reject(new Error('IndexedDB unavailable'));const req=indexedDB.open(NLA_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(NLA_STORE))db.createObjectStore(NLA_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+// Exit Studio: clear only the automatic recovery snapshot, preserve exported project files.
+$('exitStudio').onclick=async()=>{
+ if(!confirm('Exit Studio and start a fresh session? This clears the automatic recovery copy on this device. Any project not separately saved or exported will be lost. Your saved project files are not deleted.'))return;
+ clearTimeout(nlaSaveTimer);nlaRestoring=true;
+ try{
+  const db=await nlaOpenDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(NLA_STORE,'readwrite');tx.objectStore(NLA_STORE).delete('current');
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+  });
+  db.close();
+  localStorage.removeItem('nla-studio-last-project');
+  location.reload();
+ }catch(err){
+  nlaRestoring=false;
+  msg('Could not safely clear the session. Nothing was intentionally deleted. Please use the existing Close Project control.');
+  console.warn('NLA fresh-session exit failed',err);
+ }
+};
 function nlaSaveLocal(){if(nlaRestoring)return;clearTimeout(nlaSaveTimer);nlaSaveTimer=setTimeout(async()=>{try{const db=await nlaOpenDB();const record={id:'current',updatedAt:Date.now(),project:data()};await new Promise((resolve,reject)=>{const tx=db.transaction(NLA_STORE,'readwrite');tx.objectStore(NLA_STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});db.close();const badge=$('status');if(badge)badge.textContent='Saved on this device'}catch(err){const badge=$('status');if(badge)badge.textContent='Local save unavailable — use Save project file';console.warn('NLA local save failed',err)}},700)}
 async function nlaRestoreLocal(){let d=null;try{const db=await nlaOpenDB();d=await new Promise((resolve,reject)=>{const tx=db.transaction(NLA_STORE,'readonly');const req=tx.objectStore(NLA_STORE).get('current');req.onsuccess=()=>resolve(req.result?.project||null);req.onerror=()=>reject(req.error)});db.close()}catch(err){console.warn('NLA IndexedDB recovery unavailable',err)}
 if(!d){try{const raw=localStorage.getItem('nla-studio-last-project');if(raw)d=JSON.parse(raw)}catch(err){console.warn('NLA fallback recovery unavailable',err)}}
