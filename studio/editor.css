@@ -84,3 +84,46 @@ body{background:radial-gradient(ellipse at 12% 0,rgba(22,168,245,.16),transparen
  body.nla-editor-mode .nla-creative-desk .assistant .btn{width:100%}
  body.nla-editor-mode .nla-bin .sect{border-right:0!important}
 }
+
+/* Five clear creative workspaces — panels stay mounted so project state survives tab changes. */
+body.nla-editor-mode main.nla-editor-shell{display:block;max-width:1440px;padding:clamp(10px,2vw,24px)}
+.nla-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:7px;background:#10243b;border:1px solid #24466a;border-radius:14px;position:sticky;top:0;z-index:10;box-shadow:0 8px 24px rgba(8,22,40,.18)}
+.nla-tab{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;padding:11px 9px;border:1px solid transparent;border-radius:10px;background:transparent;color:#d9e2e8;text-align:left;cursor:pointer}
+.nla-tab-icon{font-size:20px;color:#e2a83b;line-height:1}
+.nla-tab-copy{display:grid;gap:2px;min-width:0}
+.nla-tab-copy strong{font-size:11px;white-space:nowrap}
+.nla-tab-copy small{font-size:9px;color:#9eb2c0;white-space:nowrap}
+.nla-tab[aria-selected=true]{background:#f3efe6;color:#10243b;border-color:#e2a83b;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.nla-tab[aria-selected=true] .nla-tab-icon{color:#d46e50}
+.nla-tab[aria-selected=true] .nla-tab-copy small{color:#60747a}
+.nla-tab:focus-visible{outline:3px solid #e87555;outline-offset:2px}
+.nla-tab-panel[hidden]{display:none!important}
+.nla-tab-panel{min-width:0;animation:nlaTabIn .18s ease-out}
+@keyframes nlaTabIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+.nla-tab-panel[data-panel=studio]{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,310px);gap:14px;align-items:start}
+.nla-tab-panel[data-panel=studio] .nla-preview{min-width:0;padding:14px}
+.nla-tab-panel[data-panel=studio] .nla-inspector{min-width:0}
+.nla-tab-panel[data-panel=media] .nla-bin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-items:start}
+.nla-tab-panel[data-panel=media] .nla-bin>.sect{min-width:0}
+.nla-tab-panel[data-panel=media] .nla-bin>.sect:nth-child(2){border-left:1px solid #e7e2d8}
+.nla-tab-panel[data-panel=lyrics] .nla-lyrics-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.nla-tab-panel[data-panel=lyrics] .nla-lyrics-layout>.sect{margin:0;min-width:0;background:#fffdf8;border:1px solid #d8d6cc;border-radius:14px;box-shadow:0 8px 24px rgba(24,39,48,.06)}
+.nla-tab-panel[data-panel=lyrics] #transcriberPanel{display:grid}
+.nla-production-layout{display:grid;gap:14px}
+.nla-production-layout>.nla-timeline{padding:14px}
+.nla-production-layout>.sect{margin:0;background:#fffdf8;border:1px solid #d8d6cc;border-radius:14px}
+.nla-creative-desk{margin:0}
+@media(max-width:760px),(orientation:portrait){
+ body.nla-editor-mode main.nla-editor-shell{padding:10px}
+ .nla-tabs{display:flex;overflow-x:auto;gap:5px;padding:6px;margin-bottom:11px;scrollbar-width:thin}
+ .nla-tab{flex:0 0 auto;justify-content:flex-start;padding:10px 12px;min-height:48px}
+ .nla-tab-copy small{display:none}
+ .nla-tab-panel[data-panel=studio]{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .nla-tab-panel[data-panel=studio] .nla-preview{padding:0;background:transparent;border:0;box-shadow:none}
+ .nla-tab-panel[data-panel=studio] .nla-inspector{overflow:visible}
+ .nla-tab-panel[data-panel=media] .nla-bin{display:block}
+ .nla-tab-panel[data-panel=media] .nla-bin>.sect:nth-child(2){border-left:0;border-top:1px solid #e7e2d8}
+ .nla-tab-panel[data-panel=lyrics] .nla-lyrics-layout{grid-template-columns:minmax(0,1fr)}
+ .nla-tab-panel[data-panel=lyrics] .nla-lyrics-layout>.sect{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){.nla-tab-panel{animation:none}}
