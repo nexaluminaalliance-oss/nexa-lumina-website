@@ -133,32 +133,32 @@ $('textBtn').onclick=()=>{let s=prompt('Enter your text layer:','New title');if(
 function prop(key,v){let a=sel();if(!a)return;let p={...pose(a,t),t};p[key]=+v;let i=a.k.findIndex(k=>Math.abs(k.t-t)<.001);if(i<0)a.k.push(p);else a.k[i]=p;inspector();draw()}
 [['x','x'],['y','y'],['scale','s'],['rot','r'],['alpha','o']].forEach(([el,k])=>$(el).oninput=e=>prop(k,e.target.value));
 // Mobile-friendly precision nudges for position and scale.
-[['x',1,'1 px'],['y',1,'1 px'],['scale',.05,'0.05×']].forEach(([id,step,label])=>{
+// Mobile-friendly precision nudges for inspector controls.
+[['x',1,'1 px'],['y',1,'1 px'],['scale',.05,'0.05×'],['rot',1,'1°'],['alpha',.05,'0.05 opacity']].forEach(([id,step,label])=>{
  const input=$(id),field=input?.closest('label');if(!input||!field)return;
- const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:7px;align-items:center;margin-top:5px';
+ const row=document.createElement('div');
+ const isRange=input.type==='range';
+ row.style.cssText='display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:7px;align-items:center;margin-top:5px';
  const minus=document.createElement('button'),plus=document.createElement('button');
- [minus,plus].forEach((b,i)=>{b.type='button';b.textContent=i?'+':'−';b.style.cssText='height:42px;border:1px solid var(--l);border-radius:9px;background:#203128;color:white;font-size:23px;line-height:1;touch-action:manipulation';b.setAttribute('aria-label',(i?'Increase ':'Decrease ')+field.childNodes[0].textContent.trim()+' by '+label)});
-
-[['rot',1,'1°'],['alpha',.05,'0.05 opacity']].forEach(([id,step,label])=>{
- const input=$(id),field=input?.closest('label');if(!input||!field)return;
- const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:7px;align-items:center;margin-top:5px';
- const minus=document.createElement('button'),plus=document.createElement('button');
- [minus,plus].forEach((b,i)=>{b.type='button';b.textContent=i?'+':'−';b.style.cssText='height:42px;border:1px solid var(--l);border-radius:9px;background:#203128;color:white;font-size:23px;line-height:1;touch-action:manipulation';b.setAttribute('aria-label',(i?'Increase ':'Decrease ')+field.childNodes[0].textContent.trim()+' by '+label)});
- if(input.type!=='range'){input.style.cssText+=';min-width:0;width:100%;box-sizing:border-box;text-align:center'}
+ [minus,plus].forEach((b,i)=>{
+  b.type='button';b.textContent=i?'+':'−';
+  b.style.cssText='height:42px;border:1px solid var(--l);border-radius:9px;background:#203128;color:white;font-size:23px;line-height:1;touch-action:manipulation';
+  b.setAttribute('aria-label',(i?'Increase ':'Decrease ')+field.childNodes[0].textContent.trim()+' by '+label);
+ });
  const adjust=direction=>{
-  const min=Number(input.min||0),max=Number(input.max||100);
-  const current=Number(input.value)||0;const next=Math.max(min,Math.min(max,Math.round((current+direction*step)*100)/100));
+  const min=Number(input.min||0),max=Number(input.max||100),current=Number(input.value)||0;
+  const next=Math.max(min,Math.min(max,Math.round((current+direction*step)*100)/100));
   input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));
  };
  minus.addEventListener('click',()=>adjust(-1));plus.addEventListener('click',()=>adjust(1));
- if(input.type==='range'){input.parentNode.insertBefore(row,input.nextSibling);row.append(minus,plus);row.style.gridTemplateColumns='42px 1fr 42px';row.children.length===2?null:null;const value=document.createElement('span');value.textContent='Adjust by '+label;value.style.cssText='font-size:11px;color:var(--m);text-align:center';row.insertBefore(value,plus)}
- else{input.parentNode.insertBefore(row,input);row.append(minus,input,plus)}
-});
- const originalStyle=input.getAttribute('style')||'';
- input.style.cssText=originalStyle+';min-width:0;width:100%;box-sizing:border-box;text-align:center';
- const adjust=direction=>{const current=Number(input.value)||0;const next=Math.round((current+direction*step)*100)/100;input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}))};
- minus.addEventListener('click',()=>adjust(-1));plus.addEventListener('click',()=>adjust(1));
- input.parentNode.insertBefore(row,input);row.append(minus,input,plus);
+ if(isRange){
+  row.style.gridTemplateColumns='42px minmax(0,1fr) 42px';
+  const hint=document.createElement('span');hint.textContent='± '+label;hint.style.cssText='font-size:11px;color:var(--m);text-align:center';
+  row.append(minus,hint,plus);input.parentNode.insertBefore(row,input.nextSibling);
+ }else{
+  input.style.cssText+=';min-width:0;width:100%;box-sizing:border-box;text-align:center';
+  input.parentNode.insertBefore(row,input);row.append(minus,input,plus);
+ }
 });
 $('key').onclick=()=>{let a=sel();if(!a)return;let p={...pose(a,t),t};let i=a.k.findIndex(k=>Math.abs(k.t-t)<.001);if(i<0)a.k.push(p);else a.k[i]=p;msg('Keyframe set at '+t.toFixed(1)+'s')};$('del').onclick=()=>{items=items.filter(a=>a.id!==pick);pick=null;list();inspector();draw()};$('scrub').oninput=e=>{halt();at(e.target.value);if($('audio').src)$('audio').currentTime=t};
 function frame(now){if(!run)return;if(!last)last=now;t+=(now-last)/1000;last=now;if(t>=D){at(D);halt();return}$('scrub').value=t;$('tm').textContent=t.toFixed(1);inspector();draw();raf=requestAnimationFrame(frame)}
