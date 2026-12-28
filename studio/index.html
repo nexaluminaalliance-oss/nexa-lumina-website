@@ -225,10 +225,12 @@ audio.addEventListener('timeupdate',()=>{if(run&&Math.abs(audio.currentTime-t)>.
 const NLA_DB='nla-studio-local',NLA_STORE='projects';
 let nlaRestoring=true,nlaSaveTimer=0;
 function nlaOpenDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window))return reject(new Error('IndexedDB unavailable'));const req=indexedDB.open(NLA_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(NLA_STORE))db.createObjectStore(NLA_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-// Exit Studio: clear only the automatic recovery snapshot, preserve exported project files.
+// Exit Studio: ask before discarding edits, then remove the active recovery session.
+let nlaExiting=false;
 $('exitStudio').onclick=async()=>{
- if(!confirm('Exit Studio and start a fresh session? This clears the automatic recovery copy on this device. Any project not separately saved or exported will be lost. Your saved project files are not deleted.'))return;
- clearTimeout(nlaSaveTimer);nlaRestoring=true;
+ if(projectDirty()&&!confirm('You have unsaved changes. Press OK to discard them and exit, or Cancel to return and save your project first.'))return;
+ if(!confirm('Exit NLA Studio and clear this device’s active session? Exported project files will not be deleted.'))return;
+ clearTimeout(nlaSaveTimer);nlaExiting=true;nlaRestoring=true;
  try{
   const db=await nlaOpenDB();
   await new Promise((resolve,reject)=>{
@@ -237,11 +239,15 @@ $('exitStudio').onclick=async()=>{
   });
   db.close();
   localStorage.removeItem('nla-studio-last-project');
-  location.reload();
+  clearWorkspace();markClean();
+  document.querySelector('main').innerHTML='<section class="sect" style="margin:12vh auto;max-width:620px;text-align:center"><h1>Studio session closed.</h1><p class="help">Your active project and automatic recovery copy have been cleared from this device. Exported project files remain untouched.</p><p class="help">You can now close this app window. Reopen NLA Studio whenever you are ready for a fresh session.</p></section>';
+  document.querySelectorAll('header .status').forEach(e=>e.textContent='Session closed');
+  document.title='NLA Studio · Session closed';
+  window.close();
  }catch(err){
-  nlaRestoring=false;
-  msg('Could not safely clear the session. Nothing was intentionally deleted. Please use the existing Close Project control.');
-  console.warn('NLA fresh-session exit failed',err);
+  nlaExiting=false;nlaRestoring=false;
+  msg('Could not clear the active session safely. Your project has been left intact.');
+  console.warn('NLA exit cleanup failed',err);
  }
 };
 function nlaSaveLocal(){if(nlaRestoring)return;clearTimeout(nlaSaveTimer);nlaSaveTimer=setTimeout(async()=>{try{const db=await nlaOpenDB();const record={id:'current',updatedAt:Date.now(),project:data()};await new Promise((resolve,reject)=>{const tx=db.transaction(NLA_STORE,'readwrite');tx.objectStore(NLA_STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});db.close();const badge=$('status');if(badge)badge.textContent='Saved on this device'}catch(err){const badge=$('status');if(badge)badge.textContent='Local save unavailable — use Save project file';console.warn('NLA local save failed',err)}},700)}
@@ -252,7 +258,7 @@ try{const restored=[];for(const layer of d.layers){if(layer.type==='image'&&laye
 items=restored;lyrics=Array.isArray(d.lyrics)?d.lyrics:[];if(d.audio?.dataUrl){audioData=d.audio.dataUrl;audioName=d.audio.name||'restored-audio';$('audio').src=audioData;$('audio').load();$('audioInfo').textContent=audioName+' · restored automatically'}else{audioData='';audioName='';$('audio').removeAttribute('src');$('audioInfo').textContent='No audio loaded.'}
 if(Number.isFinite(d.duration)&&d.duration>0)D=Math.min(120,d.duration);$('scrub').max=D;document.querySelector('.head .pill').textContent=D.toFixed(1)+'-second project';$('tm').nextSibling.textContent=' / '+D.toFixed(1)+' sec';pick=items[0]?.id||null;list();renderLyrics();at(0);markClean();const badge=$('status');if(badge)badge.textContent='Project recovered';msg('Your previous project was recovered.')}catch(err){console.warn('NLA project recovery failed',err);const badge=$('status');if(badge)badge.textContent='Recovery failed — open a saved project file'}finally{nlaRestoring=false}}
 const nlaOriginalDraw=draw;draw=function(){nlaOriginalDraw();if(!run)nlaSaveLocal()};
-window.addEventListener('pagehide',()=>{if(!nlaRestoring){try{localStorage.setItem('nla-studio-last-project',JSON.stringify(data()))}catch(err){console.warn('NLA page-exit recovery failed',err)}}});
+window.addEventListener('pagehide',()=>{if(!nlaRestoring&&!nlaExiting){try{localStorage.setItem('nla-studio-last-project',JSON.stringify(data()))}catch(err){console.warn('NLA page-exit recovery failed',err)}}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').then(()=>$('status').textContent='Installable workspace').catch(()=>{});list();renderLyrics();at(0);nlaRestoreLocal();
 })();
 </script><script src="./editor.js" defer></script><script src="./transcriber.js" defer></script></body></html>
