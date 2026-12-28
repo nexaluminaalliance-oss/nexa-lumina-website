@@ -1,5 +1,18 @@
 const DEFAULT_ORIGIN="https://nexaluminaalliance-oss.github.io";
 const EXPECTED_HOSTNAME="nexaluminaalliance-oss.github.io";
+const PREVIEW_HOSTNAME="nla-studio-landscape-preview.pages.dev";
+function isAllowedHostname(hostname){
+ return hostname===EXPECTED_HOSTNAME||hostname===PREVIEW_HOSTNAME||hostname.endsWith("."+PREVIEW_HOSTNAME);
+}
+function isAllowedOrigin(origin,env){
+ if(!origin)return false;
+ try{
+  const url=new URL(origin);
+  if(url.protocol!=="https:"||url.origin!==origin)return false;
+  const configured=[env.ALLOWED_ORIGIN,...String(env.ALLOWED_ORIGINS||"").split(",")].filter(Boolean);
+  return configured.includes(origin)||isAllowedHostname(url.hostname);
+ }catch{return false}
+}
 const MAX_BODY_BYTES=16*1024,UPSTREAM_TIMEOUT_MS=25000,TURNSTILE_TIMEOUT_MS=5000;
 const SYSTEM="You are the story-development engine inside NLA Studio Creative Desk. You are not Hekima's identity, authority, constitution, or governance layer. Kish is the human creative director and final decision-maker. Never invent facts about supplied stories, people, places, or prior events. Clearly separate supplied_facts, inferences, creative_suggestions, unknowns, and next_step. For scene_breakdown, return a storyboard array of 3-8 ordered beats. Each beat must have: scene_number, title, purpose, action, visual_description, camera, motion, lyric_or_dialogue, duration_seconds, assets_needed, and keyframe_notes. Keep suggestions practical for a 16:9 landscape canvas and a human editor. Do not claim to have edited, rendered, or changed the project. Return valid JSON only with keys: supplied_facts, inferences, storyboard, creative_suggestions, suggestions, unknowns, next_step. If a field is not applicable, return an empty array or string.";
 function json(body,status,origin){return new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":origin,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}})}
@@ -11,11 +24,12 @@ async function readLimitedBody(request){
 }
 async function verifyTurnstile(token,request,secret){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),TURNSTILE_TIMEOUT_MS);
- try{const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret,response:token,remoteip:request.headers.get("CF-Connecting-IP")||undefined}),signal:controller.signal});if(!response.ok)return false;const result=await response.json();return result?.success===true&&result.hostname===EXPECTED_HOSTNAME&&result.action==="hekima_request"}catch{return false}finally{clearTimeout(timer)}
+ try{const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret,response:token,remoteip:request.headers.get("CF-Connecting-IP")||undefined}),signal:controller.signal});if(!response.ok)return false;const result=await response.json();return result?.success===true&&isAllowedHostname(result.hostname)&&result.action==="hekima_request"}catch{return false}finally{clearTimeout(timer)}
 }
 export default{async fetch(request,env){
- const origin=env.ALLOWED_ORIGIN||DEFAULT_ORIGIN,requestOrigin=request.headers.get("Origin")||"";
- if(requestOrigin!==origin)return new Response("Origin not allowed",{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
+ const requestOrigin=request.headers.get("Origin")||"";
+ if(!isAllowedOrigin(requestOrigin,env))return new Response("Origin not allowed",{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
+ const origin=requestOrigin;
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}});
  if(request.method!=="POST")return errorResponse("method_not_allowed",405,origin);
  if(!env.DEEPSEEK_API_KEY)return errorResponse("provider_not_configured",503,origin);
