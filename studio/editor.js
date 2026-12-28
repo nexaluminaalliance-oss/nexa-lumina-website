@@ -5,6 +5,7 @@
  const audio=source.querySelector(':scope > #audioPanel')||source.querySelector(':scope > .media:not(#transcriberPanel)');
  const visual=aside.querySelector(':scope > .sect:first-child'),scene=aside.querySelector(':scope > .sect:nth-child(2)'),inspector=aside.querySelector(':scope > .sect:nth-child(3)');
  const assistant=aside.querySelector('.assistant'),finish=aside.querySelector(':scope > .sect:last-child');
+ const transcriber=source.querySelector('#transcriberPanel'),lyrics=source.querySelector('#lyricText')?.closest('.media');
  if(!head||!stage||!transport||!visual||!scene||!inspector)return;
  const preview=document.createElement('section');preview.className='nla-preview';
  const bin=document.createElement('aside');bin.className='nla-bin';bin.setAttribute('aria-label','Media and scenes');
@@ -17,7 +18,7 @@
  const tracks=document.createElement('div');tracks.id='nlaTimelineTracks';
  timeline.append(timelineHead,tracks);
  preview.append(head,stage,transport);if(note)preview.append(note);if(audio)preview.append(audio);
- bin.append(visual,scene);right.append(inspector);if(assistant)right.append(assistant);if(finish)right.append(finish);
+ bin.append(visual,scene);if(lyrics)bin.append(lyrics);if(transcriber)bin.append(transcriber);right.append(inspector);if(assistant)right.append(assistant);if(finish)right.append(finish);
  main.replaceChildren(bin,preview,right,timeline);main.classList.add('nla-editor-shell');document.body.classList.add('nla-editor-mode');
  function time(){return Math.max(.001,Number(document.getElementById('scrub')?.max)||5)}
  function makeTrack(label,entries,kind){const row=document.createElement('div');row.className='nla-track';const name=document.createElement('span');name.className='nla-track-label';name.textContent=label;const area=document.createElement('div');area.className='nla-track-items';for(const item of entries){const clip=document.createElement('button');clip.type='button';clip.className='nla-clip'+(kind==='lyric'?' lyric':'');const start=Math.max(0,Number(item.start)||0),end=Math.max(start+.02,Number(item.end)||time());clip.style.left=(start/time()*100)+'%';clip.style.width=Math.max(.5,(end-start)/time()*100)+'%';clip.textContent=item.name||item.text||'Layer';clip.title=(item.name||item.text||'Clip')+' · '+start.toFixed(2)+'–'+end.toFixed(2)+'s';clip.addEventListener('click',()=>{const input=document.getElementById('scrub');if(input){input.value=start;input.dispatchEvent(new Event('input',{bubbles:true}))}if(item.id){const layer=document.querySelector('#layers .layer');const candidates=[...document.querySelectorAll('#layers .layer')];const match=candidates.find(x=>x.textContent.trim().endsWith(item.name));if(match)match.click()}});area.append(clip)}const playhead=document.createElement('span');playhead.className='nla-playhead';playhead.dataset.playhead='1';const range=document.createElement('input');range.className='nla-timeline-range';range.type='range';range.min='0';range.max=String(time());range.step='.01';range.value=document.getElementById('scrub')?.value||0;range.setAttribute('aria-label','Timeline playhead');range.addEventListener('input',()=>{const scrub=document.getElementById('scrub');if(scrub){scrub.value=range.value;scrub.dispatchEvent(new Event('input',{bubbles:true}))}});row.append(name,area,playhead,range);return row}
