@@ -23,14 +23,6 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - name: Create isolated Cloudflare Pages project if needed
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages project create nla-studio-landscape-preview --production-branch=main
-        continue-on-error: true
-
       - name: Deploy preview only
         id: deploy
         uses: cloudflare/wrangler-action@v4
