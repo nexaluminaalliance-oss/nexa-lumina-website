@@ -407,3 +407,25 @@ body.nla-editor-mode .nla-tab-panel[hidden]{display:none!important}
  body.nla-editor-mode .nla-tab-panel[data-panel=studio]{grid-template-columns:minmax(0,1fr) minmax(245px,310px)!important}
  body.nla-editor-mode .nla-tab-panel[data-panel=lyrics] .nla-lyrics-layout{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* Timeline lives in Studio on desktop and mobile; override legacy portrait/Production-only hiding rules. */
+body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-timeline{
+ display:block!important;
+ visibility:visible!important;
+ grid-column:1/-1;
+ grid-row:auto;
+ width:100%;
+ min-width:0;
+ max-width:100%;
+ box-sizing:border-box;
+}
+@media(max-width:759px),(orientation:portrait){
+ body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-timeline{
+  display:block!important;
+  order:4;
+  width:100%;
+  min-width:0;
+  overflow-x:auto;
+ }
+}
