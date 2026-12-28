@@ -1,7 +1,7 @@
 (()=> {
  const $=id=>document.getElementById(id);
  const file=$('audioFile'),button=$('transcribeBtn'),status=$('transcribeStatus'),endpoint=$('transcribeEndpoint');
- const savedEndpoint=(()=>{try{return sessionStorage.getItem('nla-transcribe-endpoint')||''}catch{return ''}})();
+ const savedEndpoint=(()=>{try{return sessionStorage.getItem('nla-transcribe-endpoint')||endpoint?.value||''}catch{return ''}})();
  if(endpoint)endpoint.value=savedEndpoint;
  endpoint?.addEventListener('change',()=>{try{sessionStorage.setItem('nla-transcribe-endpoint',endpoint.value.trim())}catch{}});
  let selected=null,segments=[];
