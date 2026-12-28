@@ -363,3 +363,45 @@ body.nla-editor-mode .nla-tab-panel .sect{color:var(--nla-text)}
  body.nla-editor-mode .nla-tabs{grid-template-columns:repeat(5,minmax(120px,1fr));max-width:900px}
 }
 @media(prefers-reduced-motion:reduce){body.nla-editor-mode .nla-tab-panel{animation:none}}
+
+/* FINAL MOBILE PERFORMANCE + NAVIGATION PATCH */
+body.nla-editor-mode main.nla-editor-shell{display:block!important;max-width:1440px;width:100%;padding:10px!important}
+body.nla-editor-mode .nla-tabs{
+ position:relative!important;top:auto!important;display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:3px!important;margin:0 0 10px!important;padding:4px!important;
+ background:#0b274b!important;border:1px solid #28527e!important;
+ border-radius:10px!important;box-shadow:none!important;
+}
+body.nla-editor-mode .nla-tab{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:3px!important;min-height:44px!important;
+ padding:4px 1px!important;border-radius:7px!important;
+}
+body.nla-editor-mode .nla-tab-icon{font-size:15px!important}
+body.nla-editor-mode .nla-tab-copy strong{font-size:9px!important;white-space:nowrap!important}
+body.nla-editor-mode .nla-workspace{grid-column:auto!important;width:100%;min-width:0}
+body.nla-editor-mode .nla-tab-panel{animation:none!important}
+body.nla-editor-mode .nla-creative-desk,
+body.nla-editor-mode .nla-tab-panel .nla-preview,
+body.nla-editor-mode .nla-tab-panel .nla-bin,
+body.nla-editor-mode .nla-tab-panel .nla-inspector,
+body.nla-editor-mode .nla-tab-panel .nla-timeline,
+body.nla-editor-mode .nla-tab-panel[data-panel=lyrics] .nla-lyrics-layout>.sect,
+body.nla-editor-mode .nla-production-layout>.sect{
+ box-shadow:none!important;background:#0b274b!important;
+}
+body.nla-editor-mode .nla-tab-panel[data-panel=studio]{grid-template-columns:minmax(0,1fr)!important}
+body.nla-editor-mode .nla-tab-panel[data-panel=studio] .nla-preview{padding:0!important}
+body.nla-editor-mode .nla-tab-panel[data-panel=studio] .nla-inspector{margin-top:10px}
+body.nla-editor-mode .nla-tab-panel[data-panel=media] .nla-bin,
+body.nla-editor-mode .nla-tab-panel[data-panel=lyrics] .nla-lyrics-layout{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:10px}
+body.nla-editor-mode .nla-tab-panel[data-panel=production] .nla-timeline{display:block!important}
+body.nla-editor-mode .nla-timeline-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+body.nla-editor-mode .nla-tab-panel[hidden]{display:none!important}
+@media(min-width:761px){
+ body.nla-editor-mode main.nla-editor-shell{padding:18px!important}
+ body.nla-editor-mode .nla-tabs{max-width:900px;grid-template-columns:repeat(5,minmax(120px,1fr))!important}
+ body.nla-editor-mode .nla-tab-panel[data-panel=studio]{grid-template-columns:minmax(0,1fr) minmax(245px,310px)!important}
+ body.nla-editor-mode .nla-tab-panel[data-panel=lyrics] .nla-lyrics-layout{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
