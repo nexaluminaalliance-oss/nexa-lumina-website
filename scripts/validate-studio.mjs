@@ -42,6 +42,22 @@ console.log("PASS: public client contains no provider key or direct DeepSeek cal
 console.log("PASS: gateway size cap, timeout and sanitised errors");
 console.log("PASS: audio, timed lyrics, project save and WebM export paths");
 
+const editor = fs.readFileSync("studio/editor.js", "utf8");
+const serviceWorker = fs.readFileSync("studio/sw.js", "utf8");
+new vm.Script(editor, { filename: "studio-editor.js" });
+assert.ok(html.includes("indexedDB.open(NLA_DB,1)"), "Studio must attempt IndexedDB local project recovery");
+assert.ok(html.includes("nla-studio-last-project"), "Studio must retain a page-exit recovery fallback");
+assert.ok(html.includes("video/webm;codecs=vp9") && html.includes("video/webm;codecs=vp8"), "Export must prefer VP9 then fall back to VP8");
+assert.ok(html.includes("captureStream||a.mozCaptureStream"), "Export must feature-detect audio capture support");
+assert.ok(editor.includes("nla-timeline-range"), "Landscape editor must expose a linked timeline playhead");
+assert.ok(editor.includes("nla-transcript-apply") || html.includes("nla-transcript-apply"), "Reviewed transcription must connect to the lyric timeline");
+assert.ok(serviceWorker.includes("./editor.css") && serviceWorker.includes("./editor.js"), "Service worker must precache landscape editor assets");
+assert.ok(html.includes('value="https://nla-sunbird-transcriber.asaphwangai.workers.dev"'), "Studio must provide the configured Sunbird gateway default");
+assert.ok(html.includes("id=\"importLyrics\"") && html.includes("id=\"lyricStart\"") && html.includes("id=\"lyricEnd\""), "Manual lyric import and timing controls must remain available");
+console.log("PASS: landscape editor syntax, linked timeline and offline assets");
+console.log("PASS: IndexedDB recovery and manual lyric timing controls");
+console.log("PASS: Sunbird endpoint default and VP9/VP8 WebM export fallback");
+
 const transcriber = fs.readFileSync("studio/transcriber.js", "utf8");
 new vm.Script(transcriber, { filename: "studio-transcriber.js" });
 assert.ok(html.includes("nla-transcript-apply"), "Transcript approval must connect to the lyric timeline");
