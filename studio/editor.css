@@ -120,7 +120,7 @@ body.nla-editor-mode main.nla-editor-shell{display:block;max-width:1440px;paddin
  .nla-tab{flex:0 0 auto;justify-content:flex-start;padding:10px 12px;min-height:48px}
  .nla-tab-copy small{display:none}
  .nla-tab-panel[data-panel=studio]{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
- .nla-tab-panel[data-panel=studio]>.nla-timeline{grid-column:1;min-width:0;max-width:100%;padding:10px;overflow-x:auto}
+.nla-tab-panel[data-panel=studio]>.nla-timeline{grid-column:1;grid-row:2;min-width:0;max-width:100%;padding:10px;overflow-x:auto}
  .nla-tab-panel[data-panel=studio] .nla-preview{padding:0;background:transparent;border:0;box-shadow:none}
  .nla-tab-panel[data-panel=studio] .nla-inspector{overflow:visible}
  .nla-tab-panel[data-panel=media] .nla-bin{display:block}
@@ -423,9 +423,12 @@ body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-timeline{
 @media(max-width:759px),(orientation:portrait){
  body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-timeline{
   display:block!important;
-  order:4;
+  grid-column:1;
+  grid-row:2;
+  order:2;
   width:100%;
   min-width:0;
   overflow-x:auto;
  }
+ body.nla-editor-mode .nla-tab-panel[data-panel=studio]>.nla-inspector{order:3}
 }

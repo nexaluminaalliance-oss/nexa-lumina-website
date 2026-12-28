@@ -38,7 +38,7 @@
  const production=document.createElement('div');production.className='nla-production-layout';if(finish)production.append(finish);
  if(assistant)creative.append(assistant);
  panels.creative.append(creative);
- panels.studio.append(preview,right,timeline);
+ panels.studio.append(preview,timeline,right);
  panels.media.append(bin);
  const lyricWorkspace=document.createElement('div');lyricWorkspace.className='nla-lyrics-layout';if(transcriber)lyricWorkspace.append(transcriber);if(lyrics)lyricWorkspace.append(lyrics);
  panels.lyrics.append(lyricWorkspace);
