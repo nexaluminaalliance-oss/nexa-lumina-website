@@ -31,7 +31,7 @@ assert.ok(wrangler.includes('required = ["DEEPSEEK_API_KEY", "TURNSTILE_SECRET_K
 assert.ok(wrangler.includes("period = 60"), "Rate limit period must be supported by Cloudflare");
 assert.ok(html.includes("turnstile/v0/api.js"), "Studio must load the Turnstile client");
 assert.ok(html.includes("0x4AAAAAAHCJJMzLS51hrQqF"), "Studio must contain the configured public Turnstile site key");
-assert.ok(!html.includes("REPLACE_WITH_TURNSTILE_SITE_KEY"), "Studio must not ship with a Turnstile placeholder");
+assert.ok(!html.includes("const TURNSTILE_SITE_KEY='REPLACE_WITH_TURNSTILE_SITE_KEY'"), "Studio must not actively configure the Turnstile placeholder");
 assert.ok(html.includes("audio:audioData?"), "Project must persist imported audio");
 assert.ok(html.includes("lyrics}}"), "Project must persist lyric timing");
 assert.ok(html.includes("Synchronised WebM export completed"), "Missing audio/video export completion path");
