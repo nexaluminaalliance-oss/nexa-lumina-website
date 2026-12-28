@@ -1,0 +1,57 @@
+name: OpenVideo upstream build check
+
+on:
+  push:
+    branches:
+      - experiment/openvideo-engine-evaluation
+    paths:
+      - ".github/workflows/openvideo-upstream-build.yml"
+      - "experiments/openvideo-engine-evaluation/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-upstream:
+    name: Build upstream OpenVideo editor (no deployment)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out upstream OpenVideo
+        uses: actions/checkout@v4
+        with:
+          repository: openvideodev/react-video-editor
+          ref: main
+          path: upstream
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.19.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: upstream/pnpm-lock.yaml
+
+      - name: Install locked dependencies
+        working-directory: upstream
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production app
+        working-directory: upstream
+        run: pnpm build
+
+      - name: Record build result
+        if: always()
+        run: |
+          {
+            echo "## OpenVideo upstream build"
+            echo "- Source: https://github.com/openvideodev/react-video-editor"
+            echo "- Deployment: not performed"
+            echo "- NLA production: untouched"
+            echo "- Result: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
