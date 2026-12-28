@@ -35,10 +35,10 @@
  preview.append(head,stage,transport);if(note)preview.append(note);
  bin.append(visual,scene);if(audio)bin.append(audio);
  right.append(inspector);
- const production=document.createElement('div');production.className='nla-production-layout';production.append(timeline);if(finish)production.append(finish);
+ const production=document.createElement('div');production.className='nla-production-layout';if(finish)production.append(finish);
  if(assistant)creative.append(assistant);
  panels.creative.append(creative);
- panels.studio.append(preview,right);
+ panels.studio.append(preview,right,timeline);
  panels.media.append(bin);
  const lyricWorkspace=document.createElement('div');lyricWorkspace.className='nla-lyrics-layout';if(transcriber)lyricWorkspace.append(transcriber);if(lyrics)lyricWorkspace.append(lyrics);
  panels.lyrics.append(lyricWorkspace);
