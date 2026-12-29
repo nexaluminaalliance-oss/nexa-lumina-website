@@ -37,7 +37,7 @@ $('sitekey').addEventListener('change',mountChallenge);const challengeTimer=setI
 async function buildWithAI(){
  const brief=$('brief').value.trim();let endpoint=$('gateway').value.trim();while(endpoint.endsWith('/'))endpoint=endpoint.slice(0,-1);
  if(!brief){$('status').textContent='Add a description first.';return}
- let endpointUrl;try{endpointUrl=new URL(endpoint)}catch{$('status').textContent='Enter a valid HTTPS URL for the deployed NLA gateway.';return}if(endpointUrl.protocol!=='https:'){$('status').textContent='The gateway URL must use HTTPS.';return}return}
+ let endpointUrl;try{endpointUrl=new URL(endpoint)}catch{$('status').textContent='Enter a valid HTTPS URL for the deployed NLA gateway.';return}if(endpointUrl.protocol!=='https:'){$('status').textContent='The gateway URL must use HTTPS.';return}
  if(!window.turnstile||turnstileId===null){$('status').textContent='Enter a valid Turnstile site key and wait for the challenge to load.';return}
  const token=window.turnstile.getResponse(turnstileId);if(!token){$('status').textContent='Complete the security check before building.';return}
  const button=$('build');button.disabled=true;button.textContent='Analysing brief & building…';$('status').textContent='Sending brief securely to NLA gateway…';
