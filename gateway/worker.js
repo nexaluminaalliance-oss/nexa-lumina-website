@@ -38,6 +38,15 @@ export default{async fetch(request,env){
  if(!isAllowedOrigin(requestOrigin,env))return new Response("Origin not allowed",{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
  const origin=requestOrigin;
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}});
+ const url=new URL(request.url);
+ if(request.method==="GET"&&url.pathname==="/health"){
+  const checks={
+   provider_configured:!!env.DEEPSEEK_API_KEY,
+   challenge_configured:!!env.TURNSTILE_SECRET_KEY,
+   rate_limit_configured:!!env.STUDIO_RATE_LIMITER&&typeof env.STUDIO_RATE_LIMITER.limit==="function"
+  };
+  return json({ok:true,service:"nla-hekima-gateway",reachable:true,ready:Object.values(checks).every(Boolean),checks},200,origin);
+ }
  if(request.method!=="POST")return errorResponse("method_not_allowed",405,origin);
  if(!env.DEEPSEEK_API_KEY)return errorResponse("provider_not_configured",503,origin);
  if(!env.TURNSTILE_SECRET_KEY)return errorResponse("challenge_not_configured",503,origin);
