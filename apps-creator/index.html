@@ -35,9 +35,9 @@ let turnstileId=null,turnstileKey='';
 function mountChallenge(){const key=$('sitekey').value.trim();if(!window.turnstile||!key||key===turnstileKey)return;if(turnstileId!==null){try{window.turnstile.remove(turnstileId)}catch{}turnstileId=null}turnstileKey=key;turnstileId=window.turnstile.render($('challenge'),{sitekey:key,action:'apps_creator_request',callback:()=>{$('status').textContent='Security check complete.'},'expired-callback':()=>{$('status').textContent='Security check expired. Complete it again.'}})}
 $('sitekey').addEventListener('change',mountChallenge);const challengeTimer=setInterval(()=>{if(window.turnstile){clearInterval(challengeTimer);mountChallenge()}},300);
 async function buildWithAI(){
- const brief=$('brief').value.trim(),endpoint=$('gateway').value.trim().replace(/\\/$/,'');
+ const brief=$('brief').value.trim();let endpoint=$('gateway').value.trim();while(endpoint.endsWith('/'))endpoint=endpoint.slice(0,-1);
  if(!brief){$('status').textContent='Add a description first.';return}
- if(!/^https:\\/\\//i.test(endpoint)){$('status').textContent='Enter the HTTPS URL of the deployed NLA gateway.';return}
+ let endpointUrl;try{endpointUrl=new URL(endpoint)}catch{$('status').textContent='Enter a valid HTTPS URL for the deployed NLA gateway.';return}if(endpointUrl.protocol!=='https:'){$('status').textContent='The gateway URL must use HTTPS.';return}return}
  if(!window.turnstile||turnstileId===null){$('status').textContent='Enter a valid Turnstile site key and wait for the challenge to load.';return}
  const token=window.turnstile.getResponse(turnstileId);if(!token){$('status').textContent='Complete the security check before building.';return}
  const button=$('build');button.disabled=true;button.textContent='Analysing brief & building…';$('status').textContent='Sending brief securely to NLA gateway…';
@@ -47,7 +47,7 @@ async function buildWithAI(){
   const generated=data.result;if(!Array.isArray(generated?.files))throw new Error('Gateway returned no project files.');
   files={};for(const file of generated.files)files[file.path]=file.content;
   if(!files['index.html']||!files['style.css']||!files['app.js'])throw new Error('Generated project is missing required files.');
-  const previewDoc=files['index.html'].replace(/<link[^>]+href=["']style.css["'][^>]*>/i,'<style>'+files['style.css']+'</style>').replace(/<script[^>]+src=["']app.js["'][^>]*><\\/script>/i,'<script>'+files['app.js']+'<\\/script>');
+  let previewDoc=files['index.html'].replace(/<link[^>]+href=[\"']style.css[\"'][^>]*>/i,'<style>'+files['style.css']+'</style>');const appScriptMarker='src=\"app.js\"';const appScriptAt=previewDoc.indexOf(appScriptMarker);if(appScriptAt>=0){const scriptStart=previewDoc.lastIndexOf('<script',appScriptAt);const scriptOpenEnd=previewDoc.indexOf('>',appScriptAt);const scriptClose=previewDoc.indexOf('</scr'+'ipt>',scriptOpenEnd);if(scriptStart>=0&&scriptOpenEnd>=0&&scriptClose>=0){previewDoc=previewDoc.slice(0,scriptStart)+'<script>'+files['app.js']+'</scr'+'ipt>'+previewDoc.slice(scriptClose+9)}}else{previewDoc=previewDoc.replace('</body>','<script>'+files['app.js']+'</scr'+'ipt></body>')};
   if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(new Blob([previewDoc],{type:'text/html'}));
   $('preview').src=previewUrl;$('previewName').textContent=$('appName').value.trim()||'Your app';$('previewState').textContent='AI project ready';$('download').disabled=false;$('openPreview').disabled=false;
   $('status').textContent='AI generated '+Object.keys(files).length+' project files. Review the preview before exporting.';$('exportStatus').textContent='Generated: '+Object.keys(files).join(', ')+(generated.summary?' · '+generated.summary:'');
