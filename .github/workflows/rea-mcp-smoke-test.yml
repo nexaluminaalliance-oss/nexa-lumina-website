@@ -1,0 +1,43 @@
+name: REA MCP Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rea-mcp-smoke-test
+  cancel-in-progress: false
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out Apps Creator feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/nla-apps-creator-rea-mcp
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MCP Python client
+        run: python -m pip install --disable-pip-version-check "mcp>=1.0,<2"
+
+      - name: Check Python syntax
+        run: python -m py_compile scripts/rea_mcp_inspector.py
+
+      - name: Run read-only REA analysis on Studio
+        env:
+          NLA_TARGET: studio
+        run: python scripts/rea_mcp_inspector.py
