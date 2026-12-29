@@ -1,0 +1,37 @@
+(()=> {
+ const main=document.querySelector('main');
+ const source=main?.querySelector(':scope > section');
+ const aside=main?.querySelector(':scope > aside');
+ if(!main||!source||!aside)return;
+ const head=source.querySelector(':scope > .head');
+ const stage=source.querySelector(':scope > .stage');
+ const transport=source.querySelector(':scope > .transport');
+ const note=source.querySelector(':scope > .note');
+ const media=[...source.querySelectorAll(':scope > .media')];
+ const audio=media.find(x=>x.querySelector('#audioFile'));
+ const lyrics=media.find(x=>x.querySelector('#lyricText'));
+ const sections=[...aside.querySelectorAll(':scope > .sect')];
+ const visuals=sections[0],layers=sections[1],inspector=sections[2],assistant=aside.querySelector(':scope > .assistant'),finish=sections[sections.length-1];
+ if(!head||!stage||!transport||!audio||!lyrics||!visuals||!layers||!inspector||!assistant||!finish)return;
+ const save=document.getElementById('save'),load=document.getElementById('open'),quit=document.getElementById('closeProject'),exportButton=document.getElementById('export'),projectFile=document.getElementById('projectFile');
+ const tabs=document.createElement('nav');tabs.className='lite-tabs';tabs.setAttribute('aria-label','Studio work areas');
+ const panels={creative:document.createElement('section'),studio:document.createElement('section'),media:document.createElement('section')};
+ Object.entries(panels).forEach(([key,p])=>{p.className='lite-panel';p.dataset.litePanel=key;p.id='lite-panel-'+key});
+ const definitions=[['creative','Creative Desk'],['studio','Studio'],['media','Media Library']];
+ function activate(key,remember=true){if(!panels[key])return;Object.entries(panels).forEach(([name,p])=>{p.hidden=name!==key});tabs.querySelectorAll('button').forEach(b=>{const active=b.dataset.tab===key;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1});if(remember)try{localStorage.setItem('nla_studio_lite_tab',key)}catch{}}
+ definitions.forEach(([key,label])=>{const b=document.createElement('button');b.type='button';b.className='lite-tab';b.dataset.tab=key;b.textContent=label;b.setAttribute('role','tab');b.setAttribute('aria-controls',panels[key].id);b.addEventListener('click',()=>activate(key));tabs.append(b);panels[key].setAttribute('role','tabpanel')});
+ const controls=document.createElement('div');controls.className='lite-project-controls';controls.setAttribute('aria-label','Project controls');
+ save.textContent='Save';load.textContent='Load';quit.textContent='Quit project';
+ controls.append(save,load,quit,projectFile);
+ const studio=document.createElement('div');studio.className='lite-studio-grid';
+ const studioColumns=document.createElement('div');studioColumns.className='lite-studio-columns';
+ const inspectorWrap=document.createElement('section');inspectorWrap.className='sect';inspectorWrap.append(inspector);
+ const actions=document.createElement('div');actions.className='lite-studio-actions';actions.append(exportButton);
+ studio.append(head,stage,transport);if(note)studio.append(note);
+ studioColumns.append(lyrics,inspectorWrap);studio.append(studioColumns,actions);panels.studio.append(studio);
+ panels.creative.append(assistant);
+ const mediaGrid=document.createElement('div');mediaGrid.className='lite-media-grid';mediaGrid.append(audio,visuals,layers);panels.media.append(mediaGrid);
+ main.replaceChildren(tabs,controls,...Object.values(panels));
+ let initial='studio';try{const saved=localStorage.getItem('nla_studio_lite_tab');if(panels[saved])initial=saved}catch{}activate(initial,false);
+ tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const buttons=[...tabs.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();buttons[next].click()});
+})();
