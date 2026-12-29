@@ -42,6 +42,14 @@ jobs:
       - name: Parse Apps Creator JavaScript
         run: node --check apps-creator/app.js
 
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright jszip
+          npx playwright install --with-deps chromium
+
+      - name: Test generated app preview and ZIP export
+        run: node apps-creator/tests/e2e-smoke.cjs
+
       - name: Check Worker Apps Creator contract
         run: |
           node - <<'NODE'
