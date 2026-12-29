@@ -24,36 +24,23 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Check Apps Creator interface and required controls
+      - name: Check Apps Creator interface and standalone script
         run: |
           test -s apps-creator/index.html
+          test -s apps-creator/app.js
           node - <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('apps-creator/index.html', 'utf8');
-          const required = [
-            'id="appName"', 'id="appType"', 'id="brief"', 'id="gateway"',
-            'id="sitekey"', 'id="challenge"', 'id="build"', 'id="preview"',
-            'id="download"', 'nla-apps-creator-request.v1',
-            'apps_creator_request', 'JSZip'
-          ];
-          const missing = required.filter(value => !html.includes(value));
-          if (missing.length) {
-            console.error('Missing Apps Creator requirements:', missing.join(', '));
-            process.exit(1);
-          }
-          const scriptBoundary = '</script><script>';
-          const boundaryAt = html.indexOf(scriptBoundary);
-          const scriptEnd = html.lastIndexOf('</script>');
-          if (boundaryAt < 0 || scriptEnd <= boundaryAt) {
-            throw new Error('Could not locate the Apps Creator application script.');
-          }
-          fs.writeFileSync('/tmp/apps-creator-inline.js',
-            html.slice(boundaryAt + scriptBoundary.length, scriptEnd));
-          console.log('Apps Creator controls and build contract found.');
+          const js = fs.readFileSync('apps-creator/app.js', 'utf8');
+          const requiredHtml = ['id="appName"','id="appType"','id="brief"','id="gateway"','id="sitekey"','id="challenge"','id="build"','id="preview"','id="download"','<script src="app.js" defer></script>'];
+          const requiredJs = ['nla-apps-creator-request.v1','apps_creator_request','JSZip'];
+          const missing = [...requiredHtml.filter(x=>!html.includes(x)),...requiredJs.filter(x=>!js.includes(x))];
+          if(missing.length){console.error('Missing Apps Creator requirements:',missing.join(', '));process.exit(1)}
+          console.log('Apps Creator HTML and standalone script found.');
           NODE
 
       - name: Parse Apps Creator JavaScript
-        run: node --check /tmp/apps-creator-inline.js
+        run: node --check apps-creator/app.js
 
       - name: Check Worker Apps Creator contract
         run: |
