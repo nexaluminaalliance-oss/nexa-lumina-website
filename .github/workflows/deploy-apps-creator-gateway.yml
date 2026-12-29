@@ -1,0 +1,33 @@
+name: Deploy isolated Apps Creator gateway
+
+on:
+  push:
+    branches:
+      - feature/nla-apps-creator-rea-mcp
+    paths:
+      - "gateway/worker.js"
+      - "gateway/wrangler-apps-creator.toml"
+      - ".github/workflows/deploy-apps-creator-gateway.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+
+      - name: Deploy isolated Apps Creator Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config gateway/wrangler-apps-creator.toml
+          secrets: |
+            DEEPSEEK_API_KEY
+            TURNSTILE_SECRET_KEY
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
