@@ -7,6 +7,7 @@ import json
 import os
 import pathlib
 import sys
+import traceback
 from typing import Any
 
 from mcp import ClientSession, StdioServerParameters
@@ -174,6 +175,7 @@ async def main() -> None:
 if __name__ == "__main__":
     try:
         asyncio.run(main())
-    except Exception as exc:
-        print(f"REA MCP ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+    except BaseException as exc:
+        print("REA MCP ERROR: full nested exception details follow:", file=sys.stderr)
+        traceback.print_exception(type(exc), exc, exc.__traceback__, file=sys.stderr)
         raise SystemExit(1)
