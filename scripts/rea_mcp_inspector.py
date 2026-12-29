@@ -128,10 +128,15 @@ async def main() -> None:
             session_schema = getattr(session_tool, "inputSchema", None)
             if not isinstance(session_schema, dict):
                 fail("binary_session has no usable input schema.")
-            session_properties = session_schema.get("properties", {})
             session_required = session_schema.get("required", [])
-            if session_properties != {} or session_required not in ([], None):
-                fail("binary_session is not the documented zero-argument operation; refusing to guess.")
+            if session_required not in ([], None):
+                fail(
+                    "binary_session advertises required arguments "
+                    f"{session_required}; the documented empty-argument call is unsafe."
+                )
+            session_properties = session_schema.get("properties")
+            if session_properties is not None and not isinstance(session_properties, dict):
+                fail("binary_session input schema has malformed properties.")
 
             session_result = await session.call_tool(SESSION_TOOL, {})
             if session_result.isError:
