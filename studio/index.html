@@ -89,9 +89,25 @@ $('save').onclick=async()=>{
  }
 };$('open').onclick=()=>$('projectFile').click();$('projectFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(d.format!=='nla-studio-project'||!Array.isArray(d.layers))throw 0;let a=[];for(let l of d.layers){if(l.type==='image'){let im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=l.src});a.push({...l,img:im})}else a.push(l)}items=a;lyrics=Array.isArray(d.lyrics)?d.lyrics:[];if(d.audio?.dataUrl){audioData=d.audio.dataUrl;audioName=d.audio.name||'project-audio';$('audio').src=audioData;$('audioInfo').textContent=audioName+' · restored from project'}else{audioData='';audioName='';$('audio').removeAttribute('src');$('audioInfo').textContent='No audio loaded.'}if(Number.isFinite(d.duration)&&d.duration>0)D=Math.min(120,d.duration);$('scrub').max=D;document.querySelector('.head .pill').textContent=D.toFixed(1)+'-second project';$('tm').nextSibling.textContent=' / '+D.toFixed(1)+' sec';pick=items[0]?.id||null;list();renderLyrics();at(0);markClean();msg('Project opened.')}catch{msg('Could not open that project file.')}e.target.value=''};
 $('export').onclick=async()=>{if(!c.captureStream||!window.MediaRecorder)return msg('Video export is not supported in this browser.');halt();at(0);const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';if(!MediaRecorder.isTypeSupported(mime))return msg('WebM export is unavailable.');let stream=c.captureStream(30);if(audioData){const a=$('audio'),capture=a.captureStream||a.mozCaptureStream;if(!capture){stream.getTracks().forEach(x=>x.stop());return msg('This browser cannot export the soundtrack.')}capture.call(a).getAudioTracks().forEach(x=>stream.addTrack(x))}let chunks=[],rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3000000});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{dl(new Blob(chunks,{type:mime}),'nexa-lumina-lyric-video.webm');stream.getTracks().forEach(x=>x.stop());at(0);$('audio').pause();msg('Synchronised WebM export completed.')};rec.start();if(audioData){$('audio').currentTime=0;try{await $('audio').play()}catch{rec.stop();return msg('Audio playback permission is required for export.')}}let start=performance.now();const go=n=>{t=Math.min(D,(n-start)/1000);$('scrub').value=t;$('tm').textContent=t.toFixed(1);draw();if(t<D)requestAnimationFrame(go);else rec.stop()};requestAnimationFrame(go)};
-const TURNSTILE_SITE_KEY='0x4AAAAAAHCJJMzLS51hrQqF';let turnstileWidgetId=null;const hekimaSessionKey='nla_hekima_session_v1';const getHekimaSession=()=>{try{return sessionStorage.getItem(hekimaSessionKey)||''}catch{return ''}};const setHekimaSession=value=>{try{if(value)sessionStorage.setItem(hekimaSessionKey,value);else sessionStorage.removeItem(hekimaSessionKey)}catch{}};
+const TURNSTILE_SITE_KEY='0x4AAAAAAHCJJMzLS51hrQqF';let turnstileWidgetId=null;const hekimaSessionKey='nla_hekima_session_v1';try{sessionStorage.removeItem(hekimaSessionKey)}catch{}
+const getHekimaSession=()=>{try{return sessionStorage.getItem(hekimaSessionKey)||''}catch{return ''}};const setHekimaSession=value=>{try{if(value)sessionStorage.setItem(hekimaSessionKey,value);else sessionStorage.removeItem(hekimaSessionKey)}catch{}};
 function renderHekimaChallenge(){if(!window.turnstile||!TURNSTILE_SITE_KEY||TURNSTILE_SITE_KEY==='REPLACE_WITH_TURNSTILE_SITE_KEY'||turnstileWidgetId!==null)return;turnstileWidgetId=window.turnstile.render($('hekimaTurnstile'),{sitekey:TURNSTILE_SITE_KEY,action:'hekima_request',appearance:'interaction-only',callback:()=>{$('hekimaNote').textContent='Security check complete.'},'expired-callback':()=>{$('hekimaNote').textContent='Security check expired. Complete it again.'}})}
-const challengePoll=setInterval(()=>{if(window.turnstile){clearInterval(challengePoll);renderHekimaChallenge()}},300);
+let turnstileLoadPromise=null;
+function loadTurnstile(){
+ if(window.turnstile){renderHekimaChallenge();return Promise.resolve()}
+ if(turnstileLoadPromise)return turnstileLoadPromise;
+ turnstileLoadPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.async=true;script.defer=true;
+  script.onload=()=>{renderHekimaChallenge();resolve()};
+  script.onerror=()=>{turnstileLoadPromise=null;reject(new Error('Could not load the security challenge.'))};
+  document.head.appendChild(script);
+ });
+ return turnstileLoadPromise;
+}
+window.addEventListener('nla:creative-desk-open',()=>{loadTurnstile().catch(error=>{$('hekimaNote').textContent=error.message})});
+
 const endpointInput=$('hekimaEndpoint'),endpointKey='nla_hekima_gateway_url';endpointInput.value=localStorage.getItem(endpointKey)||'https://dawn-hat-cfcf.asaphwangai.workers.dev';$('saveHekimaEndpoint').onclick=()=>{const v=endpointInput.value.trim();if(!v.startsWith('https://')){msg('Enter the HTTPS URL of your deployed Cloudflare Worker.');return}localStorage.setItem(endpointKey,v);$('hekimaNote').textContent='Gateway address saved on this device.';msg('Gateway address saved.')};
 const gatewayState=$('hekimaState'),testGateway=$('testHekimaConnection');
 gatewayState.textContent='Not tested';
@@ -155,6 +171,6 @@ $('audioFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>20*
 $('addLyric').onclick=()=>{const text=$('lyricText').value.trim(),start=Number($('lyricStart').value),end=Number($('lyricEnd').value);if(!text)return msg('Enter a lyric line first.');if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>D)return msg('Check the lyric start and end times.');lyrics.push({text,start,end});lyrics.sort((a,b)=>a.start-b.start);$('lyricText').value='';$('lyricStart').value=end.toFixed(1);$('lyricEnd').value=Math.min(D,end+3).toFixed(1);renderLyrics();draw();msg('Lyric line added.')};$('importLyrics').onclick=()=>{const lines=$('lyricText').value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return msg('Paste your lyric lines first.');const span=D/lines.length;lyrics=lines.map((text,i)=>({text,start:Number((i*span).toFixed(2)),end:Number(((i+1)*span).toFixed(2))}));renderLyrics();draw();msg(lines.length+' lyric lines imported. Timings are provisional — adjust them by ear.')};
 audio.addEventListener('timeupdate',()=>{if(run&&Math.abs(audio.currentTime-t)>.35){t=audio.currentTime;$('scrub').value=t;$('tm').textContent=t.toFixed(1);renderLyrics();draw()}});
 
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').then(()=>$('status').textContent='Installable workspace').catch(()=>{});at(0);list();renderLyrics();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});$('status').textContent='NLA Studio Lite · Fresh session'}).catch(()=>{});at(0);list();renderLyrics();
 })();
 </script><script src="./lite-shell.js" defer></script></body></html>
