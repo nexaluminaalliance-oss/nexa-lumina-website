@@ -1,0 +1,76 @@
+name: NLA Apps Creator
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Describe the NLA app change to implement"
+        required: true
+        type: string
+      target:
+        description: "Repository area to work in"
+        required: true
+        type: choice
+        options:
+          - studio
+          - website
+          - gateway
+          - docs
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: nla-apps-creator-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout selected source branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run NLA Apps Creator
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL }}
+          NLA_TASK: ${{ inputs.task }}
+          NLA_TARGET: ${{ inputs.target }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/nla_apps_creator.py
+
+      - name: Open review pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/nla-apps-creator
+          delete-branch: true
+          commit-message: "feat: implement NLA Apps Creator task"
+          title: "NLA Apps Creator: ${{ inputs.target }} update"
+          body: |
+            ## NLA Apps Creator output
+
+            **Requested task:** ${{ inputs.task }}
+
+            **Target:** ${{ inputs.target }}
+
+            Generated changes are restricted to the selected application area. Review the diff and CI results before merging.
+          add-paths: |
+            studio/**
+            gateway/**
+            index.html
+            styles.css
+            catalogue.md
+            README.md
+            scripts/**
