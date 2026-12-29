@@ -225,7 +225,7 @@ const endpointInput=$('hekimaEndpoint'),endpointKey='nla_hekima_gateway_url';end
 const gatewayState=$('hekimaState'),testGateway=$('testHekimaConnection');
 gatewayState.textContent='Not tested';
 testGateway.onclick=async()=>{
- const endpoint=(localStorage.getItem(endpointKey)||endpointInput.value.trim()).replace(/\\/$/,'');
+ const endpoint=(localStorage.getItem(endpointKey)||endpointInput.value.trim()).replace(/\/$/,'');
  if(!endpoint.startsWith('https://')){gatewayState.textContent='Invalid gateway URL';$('hekimaNote').textContent='Enter a valid HTTPS Worker URL.';return}
  testGateway.disabled=true;testGateway.textContent='Testing…';gatewayState.textContent='Checking gateway…';
  try{
