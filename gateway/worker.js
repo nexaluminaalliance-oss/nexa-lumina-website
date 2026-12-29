@@ -11,7 +11,7 @@ async function readLimitedBody(request){
 }
 async function verifyTurnstile(token,request,secret){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),TURNSTILE_TIMEOUT_MS);
- try{const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret,response:token,remoteip:request.headers.get("CF-Connecting-IP")||undefined}),signal:controller.signal});if(!response.ok)return false;const result=await response.json();return result?.success===true&&result.hostname===EXPECTED_HOSTNAME&&result.action==="hekima_request"}catch{return false}finally{clearTimeout(timer)}
+ try{const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret,response:token,remoteip:request.headers.get("CF-Connecting-IP")||undefined}),signal:controller.signal});if(!response.ok)return false;const result=await response.json();return result?.success===true&&result.hostname===EXPECTED_HOSTNAME&&["hekima_request","apps_creator_request"].includes(result.action)}catch{return false}finally{clearTimeout(timer)}
 }
 export default{async fetch(request,env){
  const origin=env.ALLOWED_ORIGIN||DEFAULT_ORIGIN,requestOrigin=request.headers.get("Origin")||"";
