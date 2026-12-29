@@ -297,22 +297,15 @@ async function nlaDeleteLegacySession(){
   req.onsuccess=req.onerror=req.onblocked=()=>resolve();
  });
 }
-$('exitStudio').onclick=async()=>{
- if(projectDirty()&&!confirm('You have unsaved changes. Press OK to discard them and exit, or Cancel to return and export your project first.'))return;
- if(!confirm('Exit NLA Studio and discard this session? Only separately exported project files will remain.'))return;
+$('exitStudio').onclick=()=>{
+ if(projectDirty()&&!confirm('You have unsaved changes. Press OK to discard them, or Cancel to return and export your project first.'))return;
+ if(!confirm('End this NLA Studio session? Any work not exported as a project file will be discarded.'))return;
  nlaExiting=true;
- try{
-  await nlaDeleteLegacySession();
-  clearWorkspace();markClean();
-  document.querySelector('main').innerHTML='<section class="sect" style="margin:12vh auto;max-width:620px;text-align:center"><h1>Studio session closed.</h1><p class="help">This session has been discarded. Exported project files are untouched. Close this tab and reopen Studio for a fresh workspace.</p></section>';
-  document.querySelectorAll('header .status').forEach(e=>e.textContent='Session closed');
-  document.title='NLA Studio · Session closed';
-  window.close();
- }catch(err){
-  nlaExiting=false;
-  msg('Session cleanup failed. Your current workspace remains open.');
-  console.warn('NLA exit cleanup failed',err);
- }
+ clearWorkspace();markClean();
+ document.querySelector('main').innerHTML='<section class="sect" style="margin:12vh auto;max-width:620px;text-align:center"><h1>Studio session ended.</h1><p class="help">Playback and editing resources have been released. This browser tab cannot be closed by the page. Close the tab using your browser controls, then reopen Studio for a fresh session. Exported project files are untouched.</p></section>';
+ document.querySelectorAll('header .status').forEach(e=>e.textContent='Session ended · close tab');
+ const button=$('exitStudio');if(button){button.disabled=true;button.textContent='✓';button.title='Session ended';}
+ document.title='NLA Studio · Session ended';
 };
 nlaDeleteLegacySession().then(()=>{const badge=$('status');if(badge)badge.textContent='Fresh session · manual export only'}).catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').then(()=>$('status').textContent='Installable workspace').catch(()=>{});list();renderLyrics();at(0);
