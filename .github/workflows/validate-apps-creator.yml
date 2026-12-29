@@ -1,0 +1,72 @@
+name: Validate NLA Apps Creator
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "apps-creator/**"
+      - "gateway/worker.js"
+      - ".github/workflows/validate-apps-creator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-apps-creator:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check Apps Creator interface and standalone script
+        run: |
+          test -s apps-creator/index.html
+          test -s apps-creator/app.js
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('apps-creator/index.html', 'utf8');
+          const js = fs.readFileSync('apps-creator/app.js', 'utf8');
+          const requiredHtml = ['id="appName"','id="appType"','id="brief"','id="gateway"','id="sitekey"','id="challenge"','id="build"','id="preview"','id="download"','<script src="app.js" defer></script>'];
+          const requiredJs = ['nla-apps-creator-request.v1','apps_creator_request','JSZip'];
+          const missing = [...requiredHtml.filter(x=>!html.includes(x)),...requiredJs.filter(x=>!js.includes(x))];
+          if(missing.length){console.error('Missing Apps Creator requirements:',missing.join(', '));process.exit(1)}
+          console.log('Apps Creator HTML and standalone script found.');
+          NODE
+
+      - name: Parse Apps Creator JavaScript
+        run: node --check apps-creator/app.js
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright jszip
+          npx playwright install --with-deps chromium
+
+      - name: Test generated app preview and ZIP export
+        run: node apps-creator/tests/e2e-smoke.cjs
+
+      - name: Check Worker Apps Creator contract
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const worker = fs.readFileSync('gateway/worker.js', 'utf8');
+          const required = [
+            'nla-apps-creator-request.v1',
+            'apps_creator_request',
+            'generated_project_invalid',
+            'MAX_GENERATED_BYTES',
+            'DEEPSEEK_API_KEY',
+            'TURNSTILE_SECRET_KEY'
+          ];
+          const missing = required.filter(value => !worker.includes(value));
+          if (missing.length) {
+            console.error('Missing Worker contract:', missing.join(', '));
+            process.exit(1);
+          }
+          console.log('Worker generation, challenge and output-validation contract found.');
+          NODE
