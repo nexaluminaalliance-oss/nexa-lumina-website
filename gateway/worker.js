@@ -57,7 +57,11 @@ export default{async fetch(request,env){
  let raw;try{raw=await readLimitedBody(request)}catch(e){const large=e?.message==="too_large";return errorResponse(large?"request_too_large":"invalid_request_body",large?413:400,origin)}
  let input;try{input=JSON.parse(raw)}catch{return errorResponse("invalid_json",400,origin)}
  const tasks={first_cut:"Create a complete editable first-cut timeline plan from the supplied soundtrack duration, lyrics, story direction and exact available image assets.",scene_breakdown:"Break the supplied scene into practical beats and editable scene suggestions.",dialogue:"Suggest dialogue and narration consistent with the supplied brief. Do not invent canon.",continuity:"Check only supplied details for continuity, contradictions and unknowns.",visual_brief:"Prepare a concise visual brief for the human animator."};
- if(!input||input.schema!=="nla-hekima-studio-request.v1"||typeof input.brief!=="string"||!input.brief.trim()||input.brief.length>12000||!Object.hasOwn(tasks,input.task))return errorResponse("invalid_request",400,origin);
+ if(!input||typeof input!=="object"||Array.isArray(input))return errorResponse("invalid_request_object",400,origin);
+ if(input.schema!=="nla-hekima-studio-request.v1")return errorResponse("invalid_schema",400,origin);
+ if(typeof input.brief!=="string"||!input.brief.trim())return errorResponse("missing_brief",400,origin);
+ if(input.brief.length>12000)return errorResponse("brief_too_long",413,origin);
+ if(typeof input.task!=="string"||!Object.hasOwn(tasks,input.task))return errorResponse("unsupported_task",400,origin);
  let sessionToken=null;const hasSession=await verifySession(input.sessionToken,origin,env.TURNSTILE_SECRET_KEY);
  if(!hasSession){if(typeof input.turnstileToken!=="string"||input.turnstileToken.length>2048)return errorResponse("session_or_challenge_required",403,origin);if(!await verifyTurnstile(input.turnstileToken,request,env.TURNSTILE_SECRET_KEY))return errorResponse("challenge_failed",403,origin);try{sessionToken=await issueSession(origin,env.TURNSTILE_SECRET_KEY)}catch{return errorResponse("session_issue_failed",500,origin)}}else{try{sessionToken=await issueSession(origin,env.TURNSTILE_SECRET_KEY)}catch{return errorResponse("session_issue_failed",500,origin)}}
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),UPSTREAM_TIMEOUT_MS);
