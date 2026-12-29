@@ -33,7 +33,7 @@ jobs:
       - name: Checkout selected source branch
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -55,6 +55,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: automation/nla-apps-creator
+          base: main
           delete-branch: true
           commit-message: "feat: implement NLA Apps Creator task"
           title: "NLA Apps Creator: ${{ inputs.target }} update"
@@ -74,3 +75,4 @@ jobs:
             catalogue.md
             README.md
             scripts/**
+            .github/workflows/nla-apps-creator.yml
