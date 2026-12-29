@@ -1,0 +1,51 @@
+name: Preview NLA Apps Creator
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/nla-apps-creator-rea-mcp
+    paths:
+      - "apps-creator/**"
+      - ".github/workflows/preview-apps-creator.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+
+      - name: Configure preview site key
+        env:
+          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
+        run: |
+          if [ -z "$TURNSTILE_SITE_KEY" ]; then
+            echo "TURNSTILE_SITE_KEY is required for the protected preview."
+            exit 1
+          fi
+          sed -i "s/REPLACE_WITH_TURNSTILE_SITE_KEY/$TURNSTILE_SITE_KEY/g" apps-creator/index.html
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Wrangler
+        run: npm install --global wrangler
+
+      - name: Ensure isolated Pages project exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          wrangler pages project create nla-apps-creator-preview --production-branch feature/nla-apps-creator-rea-mcp || true
+
+      - name: Deploy Apps Creator preview only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler pages deploy apps-creator --project-name nla-apps-creator-preview --branch feature/nla-apps-creator-rea-mcp --commit-dirty=true
