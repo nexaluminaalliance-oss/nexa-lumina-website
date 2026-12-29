@@ -1,0 +1,53 @@
+name: Deploy NLA Apps Creator preview
+
+on:
+  push:
+    branches:
+      - feature/nla-apps-creator-rea-mcp
+    paths:
+      - "apps-creator/**"
+      - ".github/workflows/deploy-apps-creator-preview.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nla-apps-creator-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+
+      - name: Set up Wrangler
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project list
+
+      - name: Create isolated Pages preview project if needed
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 pages project list > /tmp/pages-projects.txt
+          if ! grep -Fq "nla-apps-creator-preview" /tmp/pages-projects.txt; then
+            npx --yes wrangler@4 pages project create nla-apps-creator-preview --production-branch main
+          fi
+
+      - name: Deploy Apps Creator as a branch preview
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps-creator --project-name=nla-apps-creator-preview --branch=apps-creator-preview
+
+      - name: Publish preview URL
+        run: |
+          echo "Cloudflare Pages preview project: nla-apps-creator-preview" >> "$GITHUB_STEP_SUMMARY"
+          echo "Expected branch preview: https://apps-creator-preview.nla-apps-creator-preview.pages.dev" >> "$GITHUB_STEP_SUMMARY"
