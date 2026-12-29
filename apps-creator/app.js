@@ -23,7 +23,7 @@ async function buildWithAI(){
  const button=$('build');button.disabled=true;button.textContent='Analysing brief & building…';$('status').textContent='Sending brief securely to NLA gateway…';
  try{
   const response=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({schema:'nla-apps-creator-request.v1',turnstileToken:token,appName:$('appName').value.trim()||'My First App',appType:$('appType').value,theme:$('look').value,brief})});
-  const data=await response.json().catch(()=>null);if(!response.ok||!data?.ok)throw new Error(data?.error||('Gateway returned HTTP '+response.status));
+  const data=await response.json().catch(()=>null);if(!response.ok||!data?.ok){const detail=[data?.error,data?.detail,Array.isArray(data?.codes)&&data.codes.length?'['+data.codes.join(', ')+']':null].filter(Boolean).join(' — ');throw new Error(detail||('Gateway returned HTTP '+response.status));}
   const generated=data.result;if(!Array.isArray(generated?.files))throw new Error('Gateway returned no project files.');
   files={};for(const file of generated.files)files[file.path]=file.content;
   if(!files['index.html']||!files['style.css']||!files['app.js'])throw new Error('Generated project is missing required files.');
