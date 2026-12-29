@@ -18,7 +18,7 @@
  const panels={creative:document.createElement('section'),studio:document.createElement('section'),media:document.createElement('section')};
  Object.entries(panels).forEach(([key,p])=>{p.className='lite-panel';p.dataset.litePanel=key;p.id='lite-panel-'+key});
  const definitions=[['creative','Creative Desk'],['studio','Studio'],['media','Media Library']];
- function activate(key){if(!panels[key])return;Object.entries(panels).forEach(([name,p])=>{p.hidden=name!==key});tabs.querySelectorAll('button').forEach(b=>{const active=b.dataset.tab===key;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1})}
+ function activate(key){if(!panels[key])return;Object.entries(panels).forEach(([name,p])=>{p.hidden=name!==key});tabs.querySelectorAll('button').forEach(b=>{const active=b.dataset.tab===key;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1});if(key==='creative')window.dispatchEvent(new Event('nla:creative-desk-open'))}
  definitions.forEach(([key,label])=>{const b=document.createElement('button');b.type='button';b.className='lite-tab';b.dataset.tab=key;b.textContent=label;b.setAttribute('role','tab');b.setAttribute('aria-controls',panels[key].id);b.addEventListener('click',()=>activate(key));tabs.append(b);panels[key].setAttribute('role','tabpanel')});
  const controls=document.createElement('div');controls.className='lite-project-controls';controls.setAttribute('aria-label','Project controls');
  save.textContent='Save';load.textContent='Load';quit.textContent='Quit project';
