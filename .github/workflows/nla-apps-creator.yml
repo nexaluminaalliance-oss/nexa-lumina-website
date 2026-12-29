@@ -28,7 +28,7 @@ concurrency:
 jobs:
   create:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout selected source branch
         uses: actions/checkout@v4
@@ -36,12 +36,24 @@ jobs:
           ref: ${{ github.ref }}
           fetch-depth: 0
 
+      - name: Set up Node.js for REA
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Run NLA Apps Creator
+      - name: Install MCP Python client
+        run: python -m pip install --disable-pip-version-check "mcp>=1.0,<2"
+
+      - name: Validate agent syntax
+        run: python -m py_compile scripts/nla_apps_creator.py scripts/rea_mcp_inspector.py
+
+      - name: Run NLA Apps Creator with REA MCP
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL }}
@@ -66,7 +78,7 @@ jobs:
 
             **Target:** ${{ inputs.target }}
 
-            Generated changes are restricted to the selected application area. Review the diff and CI results before merging.
+            REA MCP inspection is run before DeepSeek proposes changes. Review generated changes and CI results before merging.
           add-paths: |
             studio/**
             gateway/**
@@ -75,4 +87,3 @@ jobs:
             catalogue.md
             README.md
             scripts/**
-            .github/workflows/nla-apps-creator.yml
