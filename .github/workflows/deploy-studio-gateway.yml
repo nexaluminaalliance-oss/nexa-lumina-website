@@ -23,7 +23,8 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config gateway/wrangler.toml
+          workingDirectory: gateway
+          command: deploy
           secrets: |
             DEEPSEEK_API_KEY
             TURNSTILE_SECRET_KEY
