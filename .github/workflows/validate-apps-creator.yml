@@ -41,10 +41,13 @@ jobs:
             console.error('Missing Apps Creator requirements:', missing.join(', '));
             process.exit(1);
           }
-          const inline = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
-            .map(match => match[1]).filter(code => code.trim());
-          if (!inline.length) throw new Error('No inline Apps Creator application script found.');
-          fs.writeFileSync('/tmp/apps-creator-inline.js', inline[inline.length - 1]);
+          const scriptStart = html.lastIndexOf('<script>');
+          const scriptEnd = html.lastIndexOf('</script>');
+          if (scriptStart < 0 || scriptEnd <= scriptStart) {
+            throw new Error('No inline Apps Creator application script found.');
+          }
+          fs.writeFileSync('/tmp/apps-creator-inline.js',
+            html.slice(scriptStart + '<script>'.length, scriptEnd));
           console.log('Apps Creator controls and build contract found.');
           NODE
 
