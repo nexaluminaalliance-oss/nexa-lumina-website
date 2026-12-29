@@ -60,12 +60,10 @@ def tool_by_name(tools: list[Any], name: str) -> Any:
 
 
 def availability_for(payload: dict[str, Any], tool_name: str) -> tuple[str, str]:
-    # REA's documented binary_session envelope nests availability under result.
+    # REA binary_session groups expose a boolean "available" field.
     result = payload.get("result")
     availability = result.get("tool_availability") if isinstance(result, dict) else None
     if not isinstance(availability, dict):
-        # Accept a direct tool_availability object only when the server returns
-        # the documented field without the outer result envelope.
         availability = payload.get("tool_availability")
     if not isinstance(availability, dict):
         fail(
@@ -83,9 +81,17 @@ def availability_for(payload: dict[str, Any], tool_name: str) -> tuple[str, str]
             continue
         names = group.get("names")
         if isinstance(names, list) and tool_name in names:
-            status = group.get("availability")
-            reason = group.get("reason") or group.get("remediation") or ""
-            matches.append((str(status or "unknown"), str(reason)))
+            available = group.get("available")
+            if not isinstance(available, bool):
+                fail(
+                    f"REA availability group for {tool_name} has no boolean "
+                    "'available' field; refusing to infer status."
+                )
+            status = "available" if available else "unavailable"
+            reason = "" if available else str(
+                group.get("reason") or group.get("remediation") or "no reason supplied"
+            )
+            matches.append((status, reason))
     if len(matches) != 1:
         fail(f"Could not uniquely resolve live availability for {tool_name}; matches={len(matches)}.")
     return matches[0]
