@@ -1,5 +1,6 @@
 const DEFAULT_ORIGIN="https://nexaluminaalliance-oss.github.io";
-const EXPECTED_HOSTNAME="nexaluminaalliance-oss.github.io";
+const ALLOWED_ORIGINS=new Set(["https://nexaluminaalliance-oss.github.io","https://nla-apps-creator-preview.pages.dev"]);
+const ALLOWED_TURNSTILE_HOSTNAMES=new Set(["nexaluminaalliance-oss.github.io","nla-apps-creator-preview.pages.dev"]);
 const MAX_BODY_BYTES=12*1024,MAX_GENERATED_BYTES=160*1024,UPSTREAM_TIMEOUT_MS=45000,TURNSTILE_TIMEOUT_MS=5000;
 const SYSTEM="You are a model provider serving Hekima's creative workspace. You are not Hekima's identity, authority, constitution, or governance layer. Kish is the human creative director and final decision-maker. Do not invent facts about supplied stories, people, places, or prior events. Separate supplied facts, inferences, creative suggestions, and unknowns. Offer practical, editable creative assistance. Never claim to have edited or rendered the project. Return concise structured JSON with keys: supplied_facts, inferences, suggestions, unknowns, next_step.";
 function json(body,status,origin){return new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":origin,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}})}
@@ -11,11 +12,14 @@ async function readLimitedBody(request){
 }
 async function verifyTurnstile(token,request,secret){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),TURNSTILE_TIMEOUT_MS);
- try{const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret,response:token,remoteip:request.headers.get("CF-Connecting-IP")||undefined}),signal:controller.signal});if(!response.ok)return false;const result=await response.json();return result?.success===true&&result.hostname===EXPECTED_HOSTNAME&&["hekima_request","apps_creator_request"].includes(result.action)}catch{return false}finally{clearTimeout(timer)}
+ try{const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret,response:token,remoteip:request.headers.get("CF-Connecting-IP")||undefined}),signal:controller.signal});if(!response.ok)return false;const result=await response.json();return result?.success===true&&ALLOWED_TURNSTILE_HOSTNAMES.has(result.hostname)&&["hekima_request","apps_creator_request"].includes(result.action)}catch{return false}finally{clearTimeout(timer)}
 }
 export default{async fetch(request,env){
- const origin=env.ALLOWED_ORIGIN||DEFAULT_ORIGIN,requestOrigin=request.headers.get("Origin")||"";
- if(requestOrigin!==origin)return new Response("Origin not allowed",{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
+ const requestOrigin=request.headers.get("Origin")||"";
+ const configuredOrigins=(env.ALLOWED_ORIGIN||DEFAULT_ORIGIN).split(",").map(value=>value.trim()).filter(Boolean);
+ const originAllowed=ALLOWED_ORIGINS.has(requestOrigin)||configuredOrigins.includes(requestOrigin);
+ if(!originAllowed)return new Response("Origin not allowed",{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
+ const origin=requestOrigin;
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}});
  if(request.method!=="POST")return errorResponse("method_not_allowed",405,origin);
  if(!env.DEEPSEEK_API_KEY)return errorResponse("provider_not_configured",503,origin);
