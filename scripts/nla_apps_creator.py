@@ -26,7 +26,7 @@ TARGETS = {
 PROTECTED = (".github/", ".git/", "Hekima/", "hekima/", "node_modules/")
 SECRET_PATTERNS = (
     re.compile(r"sk-[A-Za-z0-9_-]{20,}"),
-    re.compile(r"(?i)(api[_-]?key|token|secret)\\s*[:=]\\s*['\"][^'\"]{12,}"),
+    re.compile(r"(?i)(api[_-]?key|token|secret)\s*[:=]\s*[\x27\x22][^\x27\x22]{12,}"),
 )
 
 
