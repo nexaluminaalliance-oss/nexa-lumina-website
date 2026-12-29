@@ -40,6 +40,17 @@ jobs:
             npx --yes wrangler@4 pages project create nla-apps-creator-preview --production-branch main
           fi
 
+      - name: Inject and validate public Turnstile site key
+        env:
+          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TURNSTILE_SITE_KEY:-}" ] || [ "$TURNSTILE_SITE_KEY" = "REPLACE_WITH_TURNSTILE_SITE_KEY" ]; then
+            echo "A real Cloudflare Turnstile site key is required; refusing to deploy a broken preview." >&2
+            exit 1
+          fi
+          node -e 'const fs=require("node:fs");const p="apps-creator/index.html";const s=fs.readFileSync(p,"utf8");if(!s.includes("REPLACE_WITH_TURNSTILE_SITE_KEY"))throw new Error("Site-key placeholder missing");fs.writeFileSync(p,s.replace("REPLACE_WITH_TURNSTILE_SITE_KEY",process.env.TURNSTILE_SITE_KEY));'
+
       - name: Deploy Apps Creator as a branch preview
         uses: cloudflare/wrangler-action@v4
         with:
