@@ -60,9 +60,19 @@ def tool_by_name(tools: list[Any], name: str) -> Any:
 
 
 def availability_for(payload: dict[str, Any], tool_name: str) -> tuple[str, str]:
-    availability = payload.get("tool_availability")
+    # REA's documented binary_session envelope nests availability under result.
+    result = payload.get("result")
+    availability = result.get("tool_availability") if isinstance(result, dict) else None
     if not isinstance(availability, dict):
-        fail("binary_session did not return tool_availability.")
+        # Accept a direct tool_availability object only when the server returns
+        # the documented field without the outer result envelope.
+        availability = payload.get("tool_availability")
+    if not isinstance(availability, dict):
+        fail(
+            "binary_session response did not contain result.tool_availability "
+            "(or a direct tool_availability field); received keys: "
+            + ", ".join(sorted(str(key) for key in payload))
+        )
     groups = availability.get("groups")
     if not isinstance(groups, list):
         fail("binary_session tool_availability.groups is missing or malformed.")
