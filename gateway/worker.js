@@ -26,6 +26,13 @@ async function verifyTurnstile(token,request,secret){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),TURNSTILE_TIMEOUT_MS);
  try{const response=await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret,response:token,remoteip:request.headers.get("CF-Connecting-IP")||undefined}),signal:controller.signal});if(!response.ok)return false;const result=await response.json();return result?.success===true&&isAllowedHostname(result.hostname)&&result.action==="hekima_request"}catch{return false}finally{clearTimeout(timer)}
 }
+
+const SESSION_TTL_SECONDS=6*60*60;
+function toBase64Url(bytes){let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"")}
+function fromBase64Url(value){const binary=atob(value.replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(binary,c=>c.charCodeAt(0))}
+async function sessionKey(secret){const material=new TextEncoder().encode("NLA Studio session signing v1:"+secret);const digest=await crypto.subtle.digest("SHA-256",material);return crypto.subtle.importKey("raw",digest,{name:"HMAC",hash:"SHA-256"},false,["sign","verify"])}
+async function issueSession(origin,secret){const payload=toBase64Url(new TextEncoder().encode(JSON.stringify({origin,exp:Math.floor(Date.now()/1000)+SESSION_TTL_SECONDS})));const key=await sessionKey(secret);const signature=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(payload));return payload+"."+toBase64Url(new Uint8Array(signature))}
+async function verifySession(token,origin,secret){try{if(typeof token!=="string"||token.length>1024)return false;const parts=token.split(".");if(parts.length!==2)return false;const key=await sessionKey(secret);const valid=await crypto.subtle.verify("HMAC",key,fromBase64Url(parts[1]),new TextEncoder().encode(parts[0]));if(!valid)return false;const payload=JSON.parse(new TextDecoder().decode(fromBase64Url(parts[0])));return payload.origin===origin&&Number.isInteger(payload.exp)&&payload.exp>Math.floor(Date.now()/1000)&&payload.exp<=Math.floor(Date.now()/1000)+SESSION_TTL_SECONDS+60}catch{return false}}
 export default{async fetch(request,env){
  const requestOrigin=request.headers.get("Origin")||"";
  if(!isAllowedOrigin(requestOrigin,env))return new Response("Origin not allowed",{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
@@ -41,13 +48,14 @@ export default{async fetch(request,env){
  let raw;try{raw=await readLimitedBody(request)}catch(e){const large=e?.message==="too_large";return errorResponse(large?"request_too_large":"invalid_request_body",large?413:400,origin)}
  let input;try{input=JSON.parse(raw)}catch{return errorResponse("invalid_json",400,origin)}
  const tasks={scene_breakdown:"Break the supplied scene into practical beats and editable scene suggestions.",dialogue:"Suggest dialogue and narration consistent with the supplied brief. Do not invent canon.",continuity:"Check only supplied details for continuity, contradictions and unknowns.",visual_brief:"Prepare a concise visual brief for the human animator."};
- if(!input||input.schema!=="nla-hekima-studio-request.v1"||typeof input.brief!=="string"||!input.brief.trim()||input.brief.length>12000||!Object.hasOwn(tasks,input.task)||typeof input.turnstileToken!=="string"||input.turnstileToken.length>2048)return errorResponse("invalid_request",400,origin);
- if(!await verifyTurnstile(input.turnstileToken,request,env.TURNSTILE_SECRET_KEY))return errorResponse("challenge_failed",403,origin);
+ if(!input||input.schema!=="nla-hekima-studio-request.v1"||typeof input.brief!=="string"||!input.brief.trim()||input.brief.length>12000||!Object.hasOwn(tasks,input.task))return errorResponse("invalid_request",400,origin);
+ let sessionToken=null;const hasSession=await verifySession(input.sessionToken,origin,env.TURNSTILE_SECRET_KEY);
+ if(!hasSession){if(typeof input.turnstileToken!=="string"||input.turnstileToken.length>2048)return errorResponse("session_or_challenge_required",403,origin);if(!await verifyTurnstile(input.turnstileToken,request,env.TURNSTILE_SECRET_KEY))return errorResponse("challenge_failed",403,origin);try{sessionToken=await issueSession(origin,env.TURNSTILE_SECRET_KEY)}catch{return errorResponse("session_issue_failed",500,origin)}}else{try{sessionToken=await issueSession(origin,env.TURNSTILE_SECRET_KEY)}catch{return errorResponse("session_issue_failed",500,origin)}}
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),UPSTREAM_TIMEOUT_MS);
  try{
   const upstream=await fetch("https://api.deepseek.com/chat/completions",{method:"POST",signal:controller.signal,headers:{"authorization":"Bearer "+env.DEEPSEEK_API_KEY,"content-type":"application/json"},body:JSON.stringify({model:env.DEEPSEEK_MODEL||"deepseek-chat",messages:[{role:"system",content:SYSTEM},{role:"user",content:tasks[input.task]+"\n\nCREATIVE BRIEF:\n"+input.brief+"\n\nSTUDIO CONTEXT:\n"+JSON.stringify(input.context||{})+"\n\nCONSTRAINTS:\n"+JSON.stringify(input.constraints||[])}],response_format:{type:"json_object"},stream:false})});
   if(!upstream.ok)return errorResponse("provider_unavailable",502,origin);let data;try{data=await upstream.json()}catch{return errorResponse("provider_response_invalid",502,origin)}
   const content=data?.choices?.[0]?.message?.content;if(typeof content!=="string")return errorResponse("provider_response_missing",502,origin);
-  try{return json({ok:true,result:JSON.parse(content),usage:data.usage||null},200,origin)}catch{return errorResponse("provider_json_invalid",502,origin)}
+  try{return json({ok:true,result:JSON.parse(content),usage:data.usage||null,session_token:sessionToken},200,origin)}catch{return errorResponse("provider_json_invalid",502,origin)}
  }catch(e){return errorResponse(e?.name==="AbortError"?"provider_timeout":"gateway_failure",e?.name==="AbortError"?504:502,origin)}finally{clearTimeout(timer)}
 }};
