@@ -152,6 +152,11 @@ async def main() -> None:
             if session_result.isError:
                 fail("binary_session failed: " + text_diagnostics(session_result))
             session_payload = structured(session_result)
+            availability_debug = session_payload.get("result", {}).get("tool_availability") if isinstance(session_payload.get("result"), dict) else session_payload.get("tool_availability")
+            if isinstance(availability_debug, dict):
+                print("REA availability response (diagnostic): " + json.dumps(availability_debug, ensure_ascii=False, default=str)[:12000], file=sys.stderr)
+            else:
+                print("REA binary_session response keys: " + ", ".join(sorted(str(key) for key in session_payload)), file=sys.stderr)
             status, reason = availability_for(session_payload, ANALYSIS_TOOL)
             if status.lower() not in {"available", "ready"}:
                 fail(f"{ANALYSIS_TOOL} is not currently available ({status}): {reason}")
