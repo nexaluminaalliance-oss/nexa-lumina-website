@@ -58,19 +58,25 @@ export function migrateProject(project) {
     throw new TypeError("Unsupported or invalid NLA Studio project.");
   }
   if (project.version === PROJECT_VERSION) {
-    const audio = project.audio
-      ? createAudioTimeline(
-          project.audio.sourceDuration,
-          project.audio
-        )
-      : null;
-    if (audio && project.audio.dataUrl !== undefined && typeof project.audio.dataUrl !== "string") {
-      throw new TypeError("Audio data must be a string.");
+    let audio = null;
+    if (project.audio) {
+      if (project.audio.dataUrl !== undefined && typeof project.audio.dataUrl !== "string") {
+        throw new TypeError("Audio data must be a string.");
+      }
+      if (project.audio.sourceDuration === null && project.audio.metadataPending === true) {
+        const duration = project.audio.outPoint;
+        if (!finite(duration) || duration <= 0 || project.audio.inPoint !== 0) {
+          throw new RangeError("Pending audio metadata requires a valid zero-based legacy range.");
+        }
+        audio = { ...project.audio, duration };
+      } else {
+        audio = { ...project.audio, ...createAudioTimeline(project.audio.sourceDuration, project.audio) };
+      }
     }
     return {
       ...project,
       duration: audio ? audio.duration : project.duration,
-      audio: project.audio ? { ...project.audio, ...audio } : null,
+      audio,
       timebase: { unit: "seconds", fps: 30 }
     };
   }
@@ -83,9 +89,17 @@ export function migrateProject(project) {
   }
   let audio = null;
   if (project.audio) {
+    // Version 2 did not persist the source's true media duration. Its project
+    // duration may have been capped, so do not pretend it is source metadata.
     audio = {
       ...project.audio,
-      ...createAudioTimeline(legacyDuration)
+      sourceDuration: null,
+      inPoint: 0,
+      outPoint: legacyDuration,
+      fadeIn: 0,
+      fadeOut: 0,
+      duration: legacyDuration,
+      metadataPending: true
     };
   }
   return {
