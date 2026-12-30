@@ -1,0 +1,35 @@
+name: Deploy isolated NLA Studio preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "studio/**"
+      - ".github/workflows/preview-studio.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nla-studio-preview-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Deploy preview only
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy studio --project-name=nla-studio-landscape-preview --branch=pr-${{ github.event.pull_request.number }}
+
+      - name: Publish preview URL
+        run: echo "Preview deployment completed. Open the Cloudflare Pages deployment URL in the workflow summary."
