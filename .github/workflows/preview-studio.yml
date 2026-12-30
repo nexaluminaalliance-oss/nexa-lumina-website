@@ -1,0 +1,37 @@
+name: Deploy isolated NLA Studio Lite preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "studio/**"
+      - ".github/workflows/preview-studio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nla-studio-lite-preview-pr-16
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the Lite branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Deploy PR #16 to the isolated Pages preview
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy studio --project-name=nla-studio-landscape-preview --branch=pr-16
+
+      - name: Publish preview address
+        run: |
+          echo "NLA Studio Lite preview: https://pr-16.nla-studio-landscape-preview.pages.dev" >> "$GITHUB_STEP_SUMMARY"
+          echo "This deployment targets the PR #16 preview branch only; Production is not deployed."

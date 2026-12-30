@@ -44,7 +44,12 @@ console.log("PASS: audio, timed lyrics, project save and WebM export paths");
 
 const transcriber = fs.readFileSync("studio/transcriber.js", "utf8");
 new vm.Script(transcriber, { filename: "studio-transcriber.js" });
-assert.ok(html.includes("nla-transcript-apply"), "Transcript approval must connect to the lyric timeline");
+if (html.includes("./transcriber.js")) {
+  assert.ok(html.includes("nla-transcript-apply"), "Transcript approval must connect to the lyric timeline when the transcriber is enabled");
+} else {
+  assert.doesNotMatch(html, /transcriberPanel|transcriber\.js|nla-transcript-apply/, "Lite edition must exclude the transcriber UI and client script");
+  console.log("PASS: Lite edition excludes transcription UI and client runtime");
+}
 assert.ok(html.includes('border:1px solid var(--l)'), "Transcriber input CSS must be valid");
 const sunbirdWorker = fs.readFileSync("gateway/sunbird/worker.js", "utf8");
 execFileSync(process.execPath, ["--input-type=module", "--check"], { input: sunbirdWorker, stdio: ["pipe", "pipe", "pipe"] });
