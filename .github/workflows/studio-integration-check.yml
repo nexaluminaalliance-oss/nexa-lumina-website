@@ -5,9 +5,11 @@ on:
       - "studio/**"
       - "gateway/**"
       - "scripts/validate-studio.mjs"
+      - "scripts/test-timeline.mjs"
+      - ".github/workflows/studio-integration-check.yml"
       - ".github/workflows/studio-integration-check.yml"
   push:
-    branches: [main]
+    branches: [main, "feature/ec005-lyrics-video-production"]
     paths:
       - "studio/**"
       - "gateway/**"
@@ -24,3 +26,5 @@ jobs:
           node-version: 22
       - name: Validate Studio and gateway source
         run: node scripts/validate-studio.mjs
+      - name: Test canonical project timeline
+        run: node scripts/test-timeline.mjs
