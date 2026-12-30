@@ -53,10 +53,13 @@ const legacy = {
 const migrated = migrateProject(legacy);
 assert.equal(migrated.version, PROJECT_VERSION);
 assert.equal(migrated.duration, 45);
+assert.equal(migrated.audio.sourceDuration, null);
+assert.equal(migrated.audio.metadataPending, true);
 assert.equal(migrated.audio.inPoint, 0);
 assert.equal(migrated.audio.outPoint, 45);
 assert.equal(migrated.audio.fadeIn, 0);
 assert.equal(migrated.audio.fadeOut, 0);
+assert.equal(migrated.audio.duration, 45);
 assert.equal(migrated.audio.dataUrl, legacy.audio.dataUrl);
 assert.deepEqual(migrated.layers, legacy.layers);
 assert.deepEqual(migrated.lyrics, legacy.lyrics);
