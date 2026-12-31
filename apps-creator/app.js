@@ -1,4 +1,4 @@
-(()=>{const $=id=>document.getElementById(id);let files=null,previewUrl=null;
+(()=>{const $=id=>document.getElementById(id);let files=null,previewUrl=null,conversation=[];
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function appSource(name,brief,type,look){const title=escapeHTML(name),description=escapeHTML(brief.slice(0,280)),palette=look==='light'?['#f5f6f3','#17231f','#4a7257']:look==='dark'?['#111827','#f3f4f6','#8ab4f8']:['#13221a','#f4f1e8','#d8bd7d'];
 let body='';
@@ -30,9 +30,56 @@ async function buildWithAI(){
   let previewDoc=files['index.html'].replace(/<link[^>]+href=[\"']style.css[\"'][^>]*>/i,'<style>'+files['style.css']+'</style>');const appScriptMarker='src=\"app.js\"';const appScriptAt=previewDoc.indexOf(appScriptMarker);if(appScriptAt>=0){const scriptStart=previewDoc.lastIndexOf('<script',appScriptAt);const scriptOpenEnd=previewDoc.indexOf('>',appScriptAt);const scriptClose=previewDoc.indexOf('</scr'+'ipt>',scriptOpenEnd);if(scriptStart>=0&&scriptOpenEnd>=0&&scriptClose>=0){previewDoc=previewDoc.slice(0,scriptStart)+'<script>'+files['app.js']+'</scr'+'ipt>'+previewDoc.slice(scriptClose+9)}}else{previewDoc=previewDoc.replace('</body>','<script>'+files['app.js']+'</scr'+'ipt></body>')};
   if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(new Blob([previewDoc],{type:'text/html'}));
   $('preview').src=previewUrl;$('previewName').textContent=$('appName').value.trim()||'Your app';$('previewState').textContent='AI project ready';$('download').disabled=false;$('openPreview').disabled=false;
-  $('status').textContent='AI generated '+Object.keys(files).length+' project files. Review the preview before exporting.';$('exportStatus').textContent='Generated: '+Object.keys(files).join(', ')+(generated.summary?' · '+generated.summary:'');
+  conversation=[{role:'user',content:brief},{role:'assistant',content:String(generated.summary||'Project generated')}];$('refine').disabled=false;saveProjectLocal();$('status').textContent='AI generated '+Object.keys(files).length+' project files. Review the preview before exporting.';$('exportStatus').textContent='Generated: '+Object.keys(files).join(', ')+(generated.summary?' · '+generated.summary:'');
  }catch(error){$('status').textContent='Build failed: '+error.message;$('exportStatus').textContent='No new project was created. Check gateway configuration and try again.'}
  finally{button.disabled=false;button.textContent='Build my app';if(window.turnstile&&turnstileId!==null)window.turnstile.reset(turnstileId)}
 }
+
+function saveProjectLocal(){
+ if(!files)return;
+ try{localStorage.setItem('nla-apps-creator.project.v1',JSON.stringify({version:1,appName:$('appName').value,appType:$('appType').value,look:$('look').value,brief:$('brief').value,files,conversation}));$('exportStatus').textContent='Project saved on this device.'}
+ catch(e){$('exportStatus').textContent='Local save failed: '+e.message}
+}
+function checkProject(candidate){
+ const allowed=new Set(['index.html','style.css','app.js','README.md','manifest.webmanifest']),out={};let bytes=0;
+ for(const [p,c] of Object.entries(candidate||{})){if(!allowed.has(p)||typeof c!=='string'||c.length>40000)throw new Error('Unsupported or oversized file: '+p);bytes+=new TextEncoder().encode(c).length;out[p]=c}
+ if(bytes>160000||!['index.html','style.css','app.js'].every(p=>out[p]))throw new Error('Project is incomplete or too large.');
+ return out;
+}
+function previewCurrentProject(){
+ let doc=files['index.html'].replace(/<link[^>]+href=["']style\\.css["'][^>]*>/i,'<style>'+files['style.css']+'</style>');
+ const inline='<script>'+files['app.js']+'<\\\\/script>',re=/<script\\b[^>]*src=["']app\\.js["'][^>]*>\\s*<\\/script>/i;
+ doc=re.test(doc)?doc.replace(re,inline):doc.replace('</body>',inline+'</body>');
+ const policy='<meta http-equiv="Content-Security-Policy" content="default-src \\'none\\'; script-src \\'unsafe-inline\\' blob:; style-src \\'unsafe-inline\\'; img-src data: blob:; connect-src \\'none\\'; font-src data:; form-action \\'none\\'; base-uri \\'none\\'; frame-src \\'none\\'; object-src \\'none\\'">';
+ doc=doc.replace(/<head[^>]*>/i,m=>m+policy);
+ if(previewUrl)URL.revokeObjectURL(previewUrl);
+ previewUrl=URL.createObjectURL(new Blob([doc],{type:'text/html'}));$('preview').src=previewUrl;
+ $('previewName').textContent=$('appName').value.trim()||'Your app';$('previewState').textContent='Project ready';
+ $('download').disabled=false;$('openPreview').disabled=false;$('refine').disabled=false;
+}
+async function refineProject(){
+ const change=$('refinement').value.trim(),brief=$('brief').value.trim();
+ if(!files){$('status').textContent='Build or load a project before refining it.';return}
+ if(!change){$('status').textContent='Describe the change you want first.';return}
+ if(!window.turnstile||turnstileId===null||!window.turnstile.getResponse(turnstileId)){$('status').textContent='Complete the security check before refining.';return}
+ let endpoint=$('gateway').value.trim().replace(/\\/+$/,'');try{if(new URL(endpoint).protocol!=='https:')throw 0}catch{$('status').textContent='Enter a valid HTTPS gateway URL.';return}
+ const button=$('refine');button.disabled=true;button.textContent='Refining…';$('status').textContent='Sending current project and requested change…';
+ const prompt='ORIGINAL APP BRIEF:\\n'+brief+'\\n\\nREQUESTED REFINEMENT:\\n'+change;conversation.push({role:'user',content:change});
+ try{
+  const response=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({schema:'nla-apps-creator-request.v1',turnstileToken:window.turnstile.getResponse(turnstileId),appName:$('appName').value.trim()||'My First App',appType:$('appType').value,theme:$('look').value,brief:prompt,conversation:conversation.slice(-8),existingFiles:Object.entries(files).map(([path,content])=>({path,content}))})});
+  const data=await response.json().catch(()=>null);if(!response.ok||!data?.ok)throw new Error(data?.detail||data?.error||('Gateway HTTP '+response.status));
+  if(!Array.isArray(data.result?.files))throw new Error('Gateway returned no project files.');
+  const next={};for(const f of data.result.files){if(!f||typeof f.path!=='string'||typeof f.content!=='string')throw new Error('Malformed generated file.');next[f.path]=f.content}
+  files=checkProject(next);conversation.push({role:'assistant',content:String(data.result.summary||'Project refined')});
+  previewCurrentProject();saveProjectLocal();$('refinement').value='';$('status').textContent='AI project refined. Review the preview before exporting.';
+ }catch(e){conversation.pop();$('status').textContent='Refinement failed: '+e.message}
+ finally{button.disabled=!files;button.textContent='Refine with AI';if(window.turnstile&&turnstileId!==null)window.turnstile.reset(turnstileId)}
+}
+$('refine').addEventListener('click',refineProject);
+$('saveProject').addEventListener('click',()=>{if(!files){$('status').textContent='Build or load a project first.';return}saveProjectLocal();$('status').textContent='Project saved on this device.'});
+$('loadProject').addEventListener('click',()=>{try{const p=JSON.parse(localStorage.getItem('nla-apps-creator.project.v1')||'null');if(!p||p.version!==1)throw new Error('No saved project found.');files=checkProject(p.files);$('appName').value=p.appName||'My App';$('appType').value=p.appType||'tool';$('look').value=p.look||'nla';$('brief').value=p.brief||'';conversation=Array.isArray(p.conversation)?p.conversation:[];previewCurrentProject();$('status').textContent='Saved project restored.'}catch(e){$('status').textContent='Load failed: '+e.message}});
+$('importProject').addEventListener('click',()=>$('projectFile').click());
+$('projectFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>2000000)throw new Error('ZIP exceeds 2 MB.');if(!window.JSZip)throw new Error('ZIP library unavailable.');const z=await JSZip.loadAsync(f),next={};for(const [p,v] of Object.entries(z.files)){if(!v.dir&&['index.html','style.css','app.js','README.md','manifest.webmanifest'].includes(p))next[p]=await v.async('string')}files=checkProject(next);conversation=[];previewCurrentProject();saveProjectLocal();$('status').textContent='Project imported, validated and saved.'}catch(err){$('status').textContent='Import failed: '+err.message}finally{$('projectFile').value=''}});
+
 $('build').addEventListener('click',buildWithAI);$('example').addEventListener('click',()=>{$('appName').value='Daily Task Tracker';$('appType').value='tracker';$('brief').value='A simple daily task tracker. Let me add tasks, mark them complete, and see how many are left. Save tasks on this device.';});$('download').addEventListener('click',async()=>{if(!files)return;if(!window.JSZip){$('exportStatus').textContent='ZIP library unavailable. Check your connection and retry.';return}const zip=new JSZip();Object.entries(files).forEach(([path,content])=>zip.file(path,content));const blob=await zip.generateAsync({type:'blob'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=($('appName').value.trim()||'nla-app').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.zip';a.click();URL.revokeObjectURL(url);$('exportStatus').textContent='ZIP export prepared.';});$('openPreview').addEventListener('click',()=>{if(previewUrl)window.open(previewUrl,'_blank','noopener')});// Do not create a misleading starter preview before the user submits a real build.
 })();
