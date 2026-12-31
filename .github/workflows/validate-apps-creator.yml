@@ -69,7 +69,10 @@ jobs:
             'generated_project_invalid',
             'MAX_GENERATED_BYTES',
             'DEEPSEEK_API_KEY',
-            'TURNSTILE_SECRET_KEY'
+            'TURNSTILE_SECRET_KEY',
+            'XMLHttpRequest',
+            'sendBeacon',
+            '<iframe\\b'
           ];
           const missing = required.filter(value => !worker.includes(value));
           if (missing.length) {

@@ -70,7 +70,7 @@ export default{async fetch(request,env){
     for(const file of result.files){
      if(!file||typeof file.path!=="string"||!allowed.has(file.path)||seen.has(file.path)||typeof file.content!=="string"||file.content.length>40000)return errorResponse("generated_project_invalid",502,origin);
      seen.add(file.path);total+=new TextEncoder().encode(file.content).length;
-     if(/<script[^>]+src=["']https?:|\beval\s*\(|\bnew Function\s*\(|api[_-]?key\s*[:=]|sk-[A-Za-z0-9_-]{20,}/i.test(file.content))return errorResponse("generated_project_rejected",502,origin);
+     if(/<script[^>]+src=["']https?:|\beval\s*\(|\bnew Function\s*\(|\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|<iframe\b|<object\b|<embed\b|<base\b|\bon[a-z]+\s*=|https?:\/\/|api[_-]?key\s*[:=]|sk-[A-Za-z0-9_-]{20,}/i.test(file.content))return errorResponse("generated_project_rejected",502,origin);
     }
     if(!["index.html","style.css","app.js"].every(p=>seen.has(p))||total>MAX_GENERATED_BYTES)return errorResponse("generated_project_invalid",502,origin);
    }
