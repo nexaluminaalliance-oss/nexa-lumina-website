@@ -35,6 +35,7 @@ const JSZip = require('jszip');
       ]
     }})
   });
+  });
   const file = path.resolve('apps-creator/index.html');
   await page.goto('file://' + file);
   await page.locator('#gateway').fill('https://gateway.test/build');
