@@ -51,8 +51,6 @@ function previewCurrentProject(){
  const inline='<script>'+files['app.js']+'</scr'+'ipt>',re=/<script\b[^>]*src=["']app\.js["'][^>]*>\s*<\/script>/i;
  doc=re.test(doc)?doc.replace(re,inline):doc.replace('</body>',inline+'</body>');
  const policy=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src data:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">`;
- doc=re.test(doc)?doc.replace(re,inline):doc.replace('</body>',inline+'</body>');
- const policy='<meta http-equiv="Content-Security-Policy" content="default-src \\'none\\'; script-src \\'unsafe-inline\\' blob:; style-src \\'unsafe-inline\\'; img-src data: blob:; connect-src \\'none\\'; font-src data:; form-action \\'none\\'; base-uri \\'none\\'; frame-src \\'none\\'; object-src \\'none\\'">';
  doc=doc.replace(/<head[^>]*>/i,m=>m+policy);
  if(previewUrl)URL.revokeObjectURL(previewUrl);
  previewUrl=URL.createObjectURL(new Blob([doc],{type:'text/html'}));$('preview').src=previewUrl;
