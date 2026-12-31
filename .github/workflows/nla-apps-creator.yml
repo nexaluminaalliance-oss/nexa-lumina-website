@@ -124,6 +124,42 @@ jobs:
           print("Response:", content.strip()[:80])
           PY
 
+  rea-deepseek-live-smoke:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rea-deepseek-live-smoke]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js for REA MCP
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MCP Python client
+        run: python -m pip install --disable-pip-version-check "mcp>=1.0,<2"
+
+      - name: Run live REA MCP → DeepSeek patch test (workspace only; no commit)
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL }}
+          NLA_TARGET: apps_creator
+          NLA_TASK: "Create apps-creator/INTEGRATION-SMOKE.md containing only the sentence: Live REA MCP and DeepSeek patch integration passed. Do not modify any existing file."
+        run: |
+          python scripts/nla_apps_creator.py
+          test -s apps-creator/INTEGRATION-SMOKE.md
+          grep -F "Live REA MCP and DeepSeek patch integration passed." apps-creator/INTEGRATION-SMOKE.md
+          echo "PASS: live REA evidence was inspected, passed to DeepSeek, and a guarded patch was applied in the ephemeral runner workspace."
+          echo "No repository commit or pull request is created by this smoke job."
+
   create:
     if: ${{ inputs.mode == 'full' }}
     runs-on: ubuntu-latest
