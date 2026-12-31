@@ -19,7 +19,11 @@ const JSZip = require('jszip');
   await page.route('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', route =>
     route.fulfill({ status: 200, contentType: 'application/javascript',
       body: fs.readFileSync(require.resolve('jszip/dist/jszip.min.js'), 'utf8') }));
-  await page.route('https://gateway.test/**', route => route.fulfill({
+  let refinementContextSeen = false;
+  await page.route('https://gateway.test/**', async route => {
+    const request = route.request().postDataJSON();
+    if (Array.isArray(request.existingFiles) && request.existingFiles.length >= 3) refinementContextSeen = true;
+    await route.fulfill({
     status: 200, contentType: 'application/json',
     body: JSON.stringify({ ok: true, result: {
       summary: 'A working test counter.',
@@ -30,7 +34,7 @@ const JSZip = require('jszip');
         { path: 'README.md', content: '# Test Counter' }
       ]
     }})
-  }));
+  });
   const file = path.resolve('apps-creator/index.html');
   await page.goto('file://' + file);
   await page.locator('#gateway').fill('https://gateway.test/build');
@@ -41,6 +45,10 @@ const JSZip = require('jszip');
   await page.locator('#refinement').fill('Add a subtitle to the counter.');
   await page.locator('#refine').click();
   await page.getByText('AI project refined. Review the preview before exporting.').waitFor();
+  if (!refinementContextSeen) throw new Error('Refinement request did not include the current project files.');
+  await page.locator('#saveProject').click();
+  await page.locator('#loadProject').click();
+  await page.getByText('Saved project restored.').waitFor();
   const frame = page.frameLocator('#preview');
   await frame.getByRole('heading', { name: 'Test Counter' }).waitFor();
   await frame.getByRole('button', { name: 'Add one' }).click();
@@ -54,6 +62,10 @@ const JSZip = require('jszip');
   for (const name of ['index.html','style.css','app.js','README.md']) {
     if (!zip.file(name)) throw new Error('ZIP is missing ' + name);
   }
-  console.log('PASS: mock AI response rendered, app interaction worked, ZIP contains all expected files.');
+  await page.locator('#importProject').click();
+  await page.locator('#projectFile').setInputFiles(zipPath);
+  await page.getByText('Project imported, validated and saved.').waitFor();
+  await page.frameLocator('#preview').getByRole('heading', { name: 'Test Counter' }).waitFor();
+  console.log('PASS: mocked AI build and contextual refinement, local save/restore, app interaction, ZIP export/import all worked.');
   await browser.close();
 })().catch(error => { console.error(error); process.exit(1); });
