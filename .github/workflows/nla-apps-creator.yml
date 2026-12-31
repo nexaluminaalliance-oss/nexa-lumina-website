@@ -129,6 +129,7 @@ jobs:
 
             Review the generated diff and CI results before merging.
           add-paths: |
+            apps-creator/**
             studio/**
             gateway/**
             index.html
