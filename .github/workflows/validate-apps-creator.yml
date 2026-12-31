@@ -1,6 +1,12 @@
 name: Validate NLA Apps Creator
 
 on:
+  push:
+    branches: ["feature/nla-apps-creator-rea-mcp"]
+    paths:
+      - "apps-creator/**"
+      - "gateway/worker.js"
+      - ".github/workflows/validate-apps-creator.yml"
   pull_request:
     branches: ["main"]
     paths:
@@ -39,8 +45,10 @@ jobs:
           console.log('Apps Creator HTML and standalone script found.');
           NODE
 
-      - name: Parse Apps Creator JavaScript
-        run: node --check apps-creator/app.js
+      - name: Parse Apps Creator and gateway JavaScript
+        run: |
+          node --check apps-creator/app.js
+          node --check gateway/worker.js
 
       - name: Install browser test dependencies
         run: |
