@@ -1,6 +1,13 @@
 name: NLA Apps Creator
 
 on:
+  push:
+    branches:
+      - feature/nla-apps-creator-rea-mcp
+    paths:
+      - "scripts/nla_apps_creator.py"
+      - "scripts/rea_mcp_inspector.py"
+      - ".github/workflows/nla-apps-creator.yml"
   workflow_dispatch:
     inputs:
       mode:
@@ -19,6 +26,7 @@ on:
           - studio
           - website
           - gateway
+          - apps_creator
       task:
         description: "Task for full mode only"
         required: false
@@ -30,7 +38,7 @@ concurrency:
 
 jobs:
   rea-smoke:
-    if: ${{ inputs.mode == 'rea-smoke' }}
+    if: ${{ github.event_name == 'push' || inputs.mode == 'rea-smoke' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -60,7 +68,7 @@ jobs:
 
       - name: Run REA MCP smoke test (no DeepSeek, no repository writes)
         env:
-          NLA_TARGET: ${{ inputs.target }}
+          NLA_TARGET: ${{ inputs.target || 'apps_creator' }}
         run: python scripts/rea_mcp_inspector.py
 
   create:

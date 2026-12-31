@@ -18,6 +18,7 @@ TARGETS = {
     "studio": ROOT / "studio",
     "website": ROOT,
     "gateway": ROOT / "gateway",
+    "apps_creator": ROOT / "apps-creator",
 }
 ANALYSIS_TOOL = "analyze_javascript_application"
 SESSION_TOOL = "binary_session"

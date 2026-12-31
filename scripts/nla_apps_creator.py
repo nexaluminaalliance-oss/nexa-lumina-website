@@ -21,6 +21,7 @@ TARGETS = {
     "studio": ("studio/",),
     "website": ("index.html", "styles.css", "catalogue.md"),
     "gateway": ("gateway/",),
+    "apps_creator": ("apps-creator/",),
 }
 PROTECTED = (".github/", ".git/", "Hekima/", "hekima/", "node_modules/")
 SENSITIVE_NAMES = {
