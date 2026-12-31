@@ -72,6 +72,58 @@ jobs:
           NLA_TARGET: ${{ inputs.target || 'apps_creator' }}
         run: python scripts/rea_mcp_inspector.py
 
+  deepseek-live-smoke:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[deepseek-live-smoke]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify live DeepSeek API connectivity (small non-mutating request)
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.error, urllib.request
+          key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+          if not key:
+              raise SystemExit("BLOCKED: DEEPSEEK_API_KEY repository secret is unavailable.")
+          payload = {
+              "model": os.environ.get("DEEPSEEK_MODEL", "").strip() or "deepseek-chat",
+              "temperature": 0,
+              "max_tokens": 16,
+              "messages": [{"role": "user", "content": "Reply with exactly READY."}]
+          }
+          request = urllib.request.Request(
+              "https://api.deepseek.com/chat/completions",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  result = json.loads(response.read())
+          except urllib.error.HTTPError as error:
+              raise SystemExit("DeepSeek live request failed with HTTP " + str(error.code))
+          except Exception as error:
+              raise SystemExit("DeepSeek live request failed: " + type(error).__name__)
+          content = result.get("choices", [{}])[0].get("message", {}).get("content", "")
+          if not isinstance(content, str) or not content.strip():
+              raise SystemExit("DeepSeek returned no assistant content.")
+          usage = result.get("usage") or {}
+          print("PASS: live DeepSeek API response received.")
+          print("Model:", result.get("model", payload["model"]))
+          print("Prompt tokens:", usage.get("prompt_tokens", "not reported"))
+          print("Completion tokens:", usage.get("completion_tokens", "not reported"))
+          print("Response:", content.strip()[:80])
+          PY
+
   create:
     if: ${{ inputs.mode == 'full' }}
     runs-on: ubuntu-latest
