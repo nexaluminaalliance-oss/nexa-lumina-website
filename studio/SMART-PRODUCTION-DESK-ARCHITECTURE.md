@@ -172,3 +172,18 @@ Added `studio/tests/project-storage.browser.cjs`, a Playwright/Chromium round-tr
 The GitHub Actions workflow now installs Chromium and runs this browser test alongside the Node model tests and existing Studio validator.
 
 **Status:** test source and workflow are committed. No GitHub Actions run has yet been returned for the latest commit, so this browser test is not yet reported as passed. Chromium emulation is not a substitute for a physical Android acceptance test.
+
+
+## Timeline editing checkpoint — 1 January 2027
+
+The first interactive timeline editing pass is committed.
+
+- Video lane now represents imported image layers as visual clips.
+- Audio lane represents the soundtrack clip.
+- Text lane represents transcript segments.
+- Selecting a clip exposes start and duration fields.
+- Applying an edit validates project bounds and, for media clips, source duration; it saves the updated project locally.
+- Clip and transcript segment IDs are made stable across autosave rebuilds so timing overrides can be retained in the project extension `timelineEdits`.
+- Timeline clips remain selectable controls; audio selection seeks playback, video selection selects the matching visual layer, and text selection seeks the transcript segment.
+
+**Not yet verified:** automated GitHub Actions execution, physical Android interaction, audio trimming playback behaviour, and full visual drag-and-drop editing. The current timing editor uses numeric controls rather than drag handles. No deployment or merge has been performed.
