@@ -124,9 +124,9 @@ async function nlaBuildStoredProject(snapshot){
  return project;
 }
 function nlaSelectClip(selection){
- nlaSelectedClip=selection;
- const start=selection?.kind==='segment'?selection.segment.start:selection?.clip.start;
- const end=selection?.kind==='segment'?selection.segment.end:selection?.clip.start+Math.max(.1,(selection.clip.sourceEnd||0)-(selection.clip.sourceStart||0));
+ nlaSelectedClip=selection||null;
+ const start=!selection?undefined:selection.kind==='segment'?selection.segment.start:selection.clip.start;
+ const end=!selection?undefined:selection.kind==='segment'?selection.segment.end:selection.clip.start+Math.max(.1,(selection.clip.sourceEnd||0)-(selection.clip.sourceStart||0));
  $('clipSelection').textContent=selection?.label||'No clip selected';
  $('clipStart').disabled=!selection;$('clipDuration').disabled=!selection;$('applyClipEdit').disabled=!selection;
  if(selection){$('clipStart').value=Math.max(0,Number(start)||0).toFixed(1);$('clipDuration').value=Math.max(.1,(Number(end)||3)-(Number(start)||0)).toFixed(1)}
