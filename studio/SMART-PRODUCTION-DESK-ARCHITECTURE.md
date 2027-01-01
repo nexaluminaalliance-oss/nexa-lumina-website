@@ -144,3 +144,22 @@ No multitrack mixing, waveform editing, AI features, visual redesign or export r
 3. Integrate create/import/save/reopen into the existing Studio with the smallest UI change.
 4. Add an Android acceptance checklist and verify on the actual phone.
 5. Expand to additional track types only after the first slice is reliable.
+
+
+## Implementation checkpoint — 1 January 2027
+
+The first persistence integration is now wired into the existing Studio page on the isolated foundation branch.
+
+- The browser loads `project-model.js` and `project-store.js` before the existing Studio application script.
+- Autosave writes a version 3 project record to `nla-smart-production-desk` and stores soundtrack/image Blobs separately in the `assets` object store.
+- Media references use stable storage keys. The current soundtrack uses a stable key; image keys derive from the existing layer identity.
+- Replaced media is detected by its data URL source, not merely file size and MIME type.
+- Restore reads the new project and resolves media Blobs back into the existing renderer's data-URL format.
+- If no new-format project exists, restore reads the previous `nla-studio-local` record. The old database is not deleted or overwritten by migration.
+- A failed new-format restore reports a recovery warning; it does not delete the old recovery record.
+- Added Node tests for the project model and static checks that the Studio is wired to the new store.
+- Added a GitHub Actions workflow for syntax checks, tests and the existing Studio integration validator.
+
+### Verification boundary
+
+The GitHub Actions workflow has been committed, but no workflow run was returned for the latest branch commit. Therefore CI is not yet verified. The IndexedDB operations have not been exercised in a real Android browser, and project save/reopen is not yet accepted as device-verified. No deployment or merge has occurred.
