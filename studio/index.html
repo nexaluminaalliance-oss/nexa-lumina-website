@@ -157,6 +157,7 @@ async function nlaApplyClipEdit(){
 }
 $('applyClipEdit').addEventListener('click',nlaApplyClipEdit);
 function nlaRenderTimeline(project){
+ const selectedId=nlaSelectedClip?(nlaSelectedClip.kind==='segment'?nlaSelectedClip.segment.id:nlaSelectedClip.clip.id):null;
  nlaCurrentProject=project||null;
  const title=project?.metadata?.title||audioName||'Untitled production';
  const duration=Math.max(.1,Number(project?.timeline?.duration)||D||5);
@@ -165,7 +166,6 @@ function nlaRenderTimeline(project){
  $('timelineEnd').textContent='00:'+String(Math.floor(duration)).padStart(2,'0');
  const lanes={video:$('videoLane'),text:$('textLane'),audio:$('audioLane')};
  Object.values(lanes).forEach(el=>el.innerHTML='');
- nlaSelectClip(null);
  const add=(lane,label,start,end,kind,onSelect)=>{
   const el=document.createElement('button');el.type='button';el.className='lane-clip '+kind;
   const left=Math.max(0,Math.min(100,(start/duration)*100));
@@ -186,7 +186,15 @@ function nlaRenderTimeline(project){
  }
  for(const seg of project?.transcript?.segments||[])add(lanes.text,String(seg.text||'Text').slice(0,38),Number(seg.start)||0,Number(seg.end)||((Number(seg.start)||0)+2),'text-clip',()=>{nlaSelectClip({kind:'segment',segment:seg,label:String(seg.text||'Text').slice(0,38)});at(Number(seg.start)||0)});
  for(const [kind,lane] of Object.entries(lanes))if(!lane.children.length){const empty=document.createElement('span');empty.className='lane-empty';empty.textContent=kind==='video'?'No video clips yet':kind==='text'?'No text clips yet':'No audio clips yet';lane.append(empty)}
- $('timelineAssets').textContent=(project?.assets?.length||0)+' media asset(s) · '+(tracks.length)+' track(s) · local editing uses no AI credits.';
+ if(selectedId&&project){
+  const segment=project.transcript?.segments?.find(item=>item.id===selectedId);
+  let clipMatch=null;
+  for(const track of tracks){const clip=track.clips?.find(item=>item.id===selectedId);if(clip){clipMatch={kind:'clip',clip,label:(project.assets||[]).find(asset=>asset.id===clip.assetId)?.name||track.name};break}}
+  if(segment)nlaSelectClip({kind:'segment',segment,label:String(segment.text||'Text').slice(0,38)});
+  else if(clipMatch)nlaSelectClip(clipMatch);
+  else nlaSelectClip(null);
+ }else if(!project)nlaSelectClip(null);
+  $('timelineAssets').textContent=(project?.assets?.length||0)+' media asset(s) · '+(tracks.length)+' track(s) · local editing uses no AI credits.';
 }
 async function nlaSaveLocal(){
  if(nlaRestoring||!window.NLAProjectStore)return;
