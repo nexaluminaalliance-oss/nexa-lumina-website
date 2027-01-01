@@ -73,6 +73,11 @@ async function nlaBuildStoredProject(snapshot){
  project.id=NLA_CURRENT_PROJECT_ID;
  project.metadata.title=(audioName||'Untitled production').replace(/\\.[^.]+$/,'').slice(0,80)||'Untitled production';
  project.metadata.productionType='podcast';
+ project.timeline.tracks.forEach((track,ti)=>{
+  track.id=track.kind==='audio'?'track-audio-main':'track-'+track.kind+'-'+ti;
+  track.clips.forEach((clip,ci)=>{clip.id=track.kind==='audio'&&ci===0?'clip-audio-main':'clip-'+track.kind+'-'+ci});
+ });
+ project.transcript.segments.forEach((segment,index)=>{segment.id='segment-'+index});
  const assetsToWrite=[];
  const audioAsset=project.assets.find(asset=>asset.kind==='audio');
  if(audioAsset&&snapshot.audio?.dataUrl){
