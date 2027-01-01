@@ -1,0 +1,146 @@
+# NLA Smart Production Desk — Project Foundation
+
+Status: Architecture baseline for the first implementation slice  
+Date: 2027-01-01  
+Repository: `nexa-lumina-website`  
+Target branch: `feature/smart-production-desk-foundation`
+
+## Product boundary
+
+NLA Smart Production Desk is one phone-first production environment for podcasts, music, stories, education and business media. It is a creator-controlled tool: the creator makes and approves production decisions. AI assistance is optional and must not silently alter project content.
+
+Ordinary editing, playback, project save/load and export must not require an AI provider. The project must remain usable on Android without the Dell or a continuously available cloud service.
+
+## Existing implementation — verified from source
+
+The current `studio/index.html` already contains:
+
+- Canvas-based 960×540 scene rendering with image/text layers and interpolated keyframes.
+- A playhead and scene transport.
+- One soundtrack element, with MP3/WAV import in the UI and a 20 MB client-side limit.
+- Timed lyric rows and a transcript-review-to-lyrics event.
+- Sunbird transcription integration in `transcriber.js`; the client sends language `kik`, requests timestamps and enforces a 20 MB file limit.
+- Project JSON format `nla-studio-project`, version 2, with duration, stage, layers, embedded audio data URL and lyrics.
+- IndexedDB autosave/restore under database `nla-studio-local`, object store `projects`, record key `current`.
+- WebM export using canvas `captureStream` and `MediaRecorder`; soundtrack capture depends on browser audio-element `captureStream`.
+- A service worker that caches the app shell and selected static files.
+
+These are source-level findings, not proof of end-to-end Android acceptance. Sunbird transcription and Android export still require real-device verification.
+
+## Known architectural constraints
+
+1. The current state model is scene-centric: `items`, one `audioData` value and `lyrics`.
+2. Audio is embedded as a data URL in the project record. This duplicates large media in project JSON and IndexedDB records.
+3. The timeline is a single playhead over one scene; there is no shared track/clip model for multiple audio, video and text lanes.
+4. The renderer is tied to a fixed 960×540 canvas coordinate system.
+5. Export relies on browser-specific capture APIs and has no verified cross-browser fallback.
+6. The current IndexedDB store holds a single `current` project record, rather than a multi-project library with separately stored media assets.
+7. The service worker's offline app-shell behaviour does not prove offline transcription, export or all editing operations.
+
+## Target project envelope — version 3
+
+The v3 project envelope should separate project structure from media bytes:
+
+```json
+{
+  "format": "nla-production-project",
+  "version": 3,
+  "id": "stable-project-id",
+  "metadata": {
+    "title": "Untitled production",
+    "productionType": "podcast",
+    "createdAt": "ISO-8601",
+    "updatedAt": "ISO-8601"
+  },
+  "settings": {
+    "frame": { "width": 1920, "height": 1080 },
+    "frameRate": 30,
+    "sampleRate": 48000
+  },
+  "assets": [
+    {
+      "id": "stable-asset-id",
+      "kind": "audio",
+      "name": "recording.m4a",
+      "mimeType": "audio/mp4",
+      "storageKey": "asset-id",
+      "duration": 0
+    }
+  ],
+  "timeline": {
+    "duration": 0,
+    "tracks": [
+      {
+        "id": "stable-track-id",
+        "kind": "audio",
+        "name": "Audio 1",
+        "muted": false,
+        "clips": [
+          {
+            "id": "stable-clip-id",
+            "assetId": "stable-asset-id",
+            "start": 0,
+            "sourceStart": 0,
+            "sourceEnd": 0,
+            "gain": 1,
+            "fadeIn": 0,
+            "fadeOut": 0
+          }
+        ]
+      }
+    ]
+  },
+  "transcript": { "segments": [] },
+  "extensions": {}
+}
+```
+
+This is a target envelope, not a claim that every field or editing operation is already implemented. IDs must be stable; time values are seconds; media bytes belong in a separate asset store. Additional track kinds and clip properties can be added without breaking the core envelope.
+
+## Compatibility and migration
+
+- Continue reading existing `nla-studio-project` v2 files.
+- Preserve original media and existing v2 data during migration.
+- Convert v2 scene layers, soundtrack and lyrics into a v3-compatible project representation through an explicit, testable adapter.
+- Do not silently overwrite a v2 source file.
+- Do not remove the existing v2 save/open path until the new path passes acceptance tests.
+
+## First vertical slice
+
+Implement only the shared project foundation:
+
+1. Create a named project with a stable ID and production type.
+2. Represent one imported audio file as a media asset and one audio clip on an audio track.
+3. Store project metadata separately from media bytes in IndexedDB.
+4. Reopen the project and resolve its media asset.
+5. Validate the project structure and report missing/corrupt assets without silently discarding the project.
+
+No multitrack mixing, waveform editing, AI features, visual redesign or export rewrite is included in this slice.
+
+## Acceptance criteria
+
+- A project can be created with a stable ID and title.
+- An imported audio asset is stored as a Blob, not duplicated into the project JSON as a data URL.
+- A project references the asset by ID and places it on an audio track.
+- Closing and reopening the app restores the project and its audio asset.
+- Existing v2 project files remain readable through the existing path.
+- Missing asset references produce a visible recoverable error.
+- Save/load operations work without DeepSeek or Sunbird calls.
+- Automated tests cover project creation, schema validation, v2 adaptation and missing-asset detection.
+- Android acceptance is reported separately from automated/source-level checks.
+
+## Explicit non-goals
+
+- Autonomous editing or publishing.
+- Automatic AI decisions.
+- Replacing the current interface before the data model is proven.
+- Merging PR #13, changing `main`, or changing the canonical Hekima repository.
+- Production deployment without explicit approval.
+
+## Implementation sequence
+
+1. Add and test a pure project-model module and v2 adapter.
+2. Add a multi-project IndexedDB repository with a separate media-asset store.
+3. Integrate create/import/save/reopen into the existing Studio with the smallest UI change.
+4. Add an Android acceptance checklist and verify on the actual phone.
+5. Expand to additional track types only after the first slice is reliable.
