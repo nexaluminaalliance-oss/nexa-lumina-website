@@ -187,3 +187,10 @@ The first interactive timeline editing pass is committed.
 - Timeline clips remain selectable controls; audio selection seeks playback, video selection selects the matching visual layer, and text selection seeks the transcript segment.
 
 **Not yet verified:** automated GitHub Actions execution, physical Android interaction, audio trimming playback behaviour, and full visual drag-and-drop editing. The current timing editor uses numeric controls rather than drag handles. No deployment or merge has been performed.
+
+
+### Clip timing editor refinement
+
+The clip timing controls now support editing selected video, audio and transcript clips by start time and duration. Changes are validated against project bounds and source-media duration, then written to the local project. Stable clip IDs and the `timelineEdits` project extension preserve timing changes across autosave rebuilds. The selected clip is restored after autosave refresh so the inspector does not unexpectedly clear while the user is editing.
+
+The editor is numeric-input based; drag handles and waveform editing remain future work. Automated and physical-device execution is still pending.
