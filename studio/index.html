@@ -60,7 +60,7 @@ audio.addEventListener('timeupdate',()=>{if(run&&Math.abs(audio.currentTime-t)>.
 const NLA_LEGACY_DB='nla-studio-local',NLA_LEGACY_STORE='projects';
 const NLA_CURRENT_PROJECT_ID='studio-current-project';
 let nlaSaveTimer=0,nlaRestoring=false,nlaStoreQueue=Promise.resolve(),nlaAssetSignatures=new Map();
-let nlaCurrentProject=null,nlaSelectedClip=null;
+let nlaCurrentProject=null,nlaSelectedClip=null,nlaRecoveryPending=true;
 function nlaOpenLegacyDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(NLA_LEGACY_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(NLA_LEGACY_STORE))db.createObjectStore(NLA_LEGACY_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function nlaReadLegacy(){return nlaOpenLegacyDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(NLA_LEGACY_STORE,'readonly'),req=tx.objectStore(NLA_LEGACY_STORE).get('current');req.onsuccess=()=>resolve(req.result?.project||null);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close();tx.onerror=()=>{db.close();reject(tx.error)}}))}
 function nlaDataUrlBlob(value){return fetch(value).then(response=>response.blob())}
@@ -197,7 +197,7 @@ function nlaRenderTimeline(project){
   $('timelineAssets').textContent=(project?.assets?.length||0)+' media asset(s) · '+(tracks.length)+' track(s) · local editing uses no AI credits.';
 }
 async function nlaSaveLocal(){
- if(nlaRestoring||!window.NLAProjectStore)return;
+ if(nlaRecoveryPending||nlaRestoring||!window.NLAProjectStore)return;
  clearTimeout(nlaSaveTimer);
  nlaSaveTimer=setTimeout(()=>{
   nlaStoreQueue=nlaStoreQueue.then(async()=>{
@@ -277,9 +277,11 @@ async function nlaRestoreLocal(){
  }catch(err){
   nlaRestoring=false;const badge=$('status');if(badge)badge.textContent='Recovery needs attention';
   console.warn('NLA production restore failed',err);msg('Could not fully restore the saved project. Your previous backup was not deleted.');
+ }finally{
+  nlaRecoveryPending=false;
  }
 }
-const nlaOriginalDraw=draw;draw=function(){nlaOriginalDraw();if(!run)nlaSaveLocal()};
+const nlaOriginalDraw=draw;draw=function(){nlaOriginalDraw();if(!run&&!nlaRecoveryPending)nlaSaveLocal()};
 nlaRenderTimeline(null);
 window.addEventListener('pagehide',()=>{if(!nlaRestoring){try{localStorage.setItem('nla-studio-last-project',JSON.stringify(data()))}catch{}}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').then(()=>$('status').textContent='Installable workspace').catch(()=>{});at(0);list();renderLyrics();nlaRestoreLocal();
