@@ -55,3 +55,11 @@ test('adapts existing Studio v2 content without discarding legacy data', () => {
 test('rejects unsupported legacy formats', () => {
   assert.throws(() => model.adaptV2({ format: 'other', version: 2, layers: [] }), /Unsupported legacy/);
 });
+
+test('exposes a separate IndexedDB repository for project and media records', () => {
+  const store = require('../project-store.js');
+  assert.equal(store.DB_NAME, 'nla-smart-production-desk');
+  for (const method of ['open', 'saveProject', 'saveAsset', 'getProject', 'getAsset', 'listProjects', 'deleteProject']) {
+    assert.equal(typeof store[method], 'function');
+  }
+});
