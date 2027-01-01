@@ -141,8 +141,9 @@ async function nlaApplyClipEdit(){
  nlaCurrentProject.extensions.timelineEdits[nlaSelectedClip.kind==='segment'?nlaSelectedClip.segment.id:nlaSelectedClip.clip.id]={start,duration};
  try{
   await window.NLAProjectStore.saveProject(nlaCurrentProject);
+  const selection=nlaSelectedClip;
   nlaRenderTimeline(nlaCurrentProject);
-  nlaSelectClip(nlaSelectedClip);
+  nlaSelectClip(selection);
   msg('Clip timing saved on this device.');
  }catch(err){console.warn('Clip edit save failed',err);msg('Could not save this clip change.')}
 }
