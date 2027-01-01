@@ -63,3 +63,17 @@ test('exposes a separate IndexedDB repository for project and media records', ()
     assert.equal(typeof store[method], 'function');
   }
 });
+
+test('Studio connects new storage and retains the v2 recovery fallback', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /project-model\\.js/);
+  assert.match(html, /project-store\\.js/);
+  assert.match(html, /NLA_CURRENT_PROJECT_ID/);
+  assert.match(html, /saveAsset\\(/);
+  assert.match(html, /saveProject\\(/);
+  assert.match(html, /getAsset\\(/);
+  assert.match(html, /getProject\\(/);
+  assert.match(html, /nlaReadLegacy/);
+  assert.match(html, /assetStorageKey/);
+});
