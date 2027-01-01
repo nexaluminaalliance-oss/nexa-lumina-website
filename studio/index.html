@@ -110,7 +110,7 @@ async function nlaBuildStoredProject(snapshot){
  for(const track of project.timeline.tracks)for(const clip of track.clips){const edit=edits[clip.id];if(edit){clip.start=edit.start;clip.sourceEnd=(Number(clip.sourceStart)||0)+edit.duration}}
  for(const segment of project.transcript.segments){const edit=edits[segment.id];if(edit){segment.start=edit.start;segment.end=edit.start+edit.duration}}
  delete project.extensions.legacyAudioDataUrl;
- project.transcript.segments=(snapshot.lyrics||[]).map(line=>({id:model.createProject().id,text:String(line.text||''),start:Number(line.start)||0,end:Number(line.end)||0}));
+ project.transcript.segments=(snapshot.lyrics||[]).map((line,index)=>({id:'segment-'+index,text:String(line.text||''),start:Number(line.start)||0,end:Number(line.end)||0}));
  project.metadata.updatedAt=new Date().toISOString();
  const check=model.validateProject(project);
  if(!check.valid)throw new Error(check.errors.join(' '));
