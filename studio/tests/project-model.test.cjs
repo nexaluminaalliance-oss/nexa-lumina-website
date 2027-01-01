@@ -77,3 +77,14 @@ test('Studio connects new storage and retains the v2 recovery fallback', () => {
   assert.match(html, /nlaReadLegacy/);
   assert.match(html, /assetStorageKey/);
 });
+
+test('renders visible video, text and audio timeline lanes from the stored project', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  for (const id of ['timelineTitle', 'videoLane', 'textLane', 'audioLane', 'timelineAssets']) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /function nlaRenderTimeline\(project\)/);
+  assert.match(html, /nlaRenderTimeline\(savedProject\)/);
+  assert.match(html, /nlaRenderTimeline\(project\)/);
+});
