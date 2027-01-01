@@ -97,7 +97,7 @@ test('timeline clips are keyboard-accessible controls with seek and selection ac
   assert.match(html, /addEventListener\('click',\(\)=>onSelect\?\.\(\)\)/);
   assert.match(html, /if\(track\.kind==='audio'/);
   assert.match(html, /if\(track\.kind==='video'/);
-  assert.match(html, /'text-clip',\(\)=>at\(/);
+  assert.match(html, /'text-clip',\\(\\)=>{nlaSelectClip/);
 });
 
 test('timeline clip editor validates, applies and persists timing edits', () => {
