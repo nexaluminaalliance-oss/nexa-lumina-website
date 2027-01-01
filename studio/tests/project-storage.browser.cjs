@@ -36,7 +36,9 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   const page = await context.newPage();
   await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({status:200,contentType:'application/javascript',body:'/* Turnstile stub for local persistence test */'}));
   const errors=[];
+  const diagnostics=[];
   page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',message=>{if(message.type()==='warning'||message.type()==='error')diagnostics.push(message.text())});
   await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');
   await page.waitForFunction(() => window.NLAProjectStore && window.NLAProjectModel);
   await page.locator('#imageFile').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/F7sAAAAASUVORK5CYII=','base64')});
@@ -63,9 +65,9 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   assert.ok(stored.records.every(r=>r.blob&&r.size>0),'each media asset must be stored as a Blob');
   assert.equal(JSON.stringify(stored.project).includes('data:audio/'),false,'project metadata must not embed the audio data URL');
   await page.reload();
-  await page.waitForFunction(() => document.querySelector('#audioInfo').textContent.includes('restored automatically') || document.querySelector('#status').textContent.includes('Recovery needs attention'),null,{timeout:10000});
-  const restoreState=await page.evaluate(()=>({status:document.querySelector('#status').textContent,audioInfo:document.querySelector('#audioInfo').textContent,toast:document.querySelector('#toast')?.textContent||''}));
-  assert.match(restoreState.audioInfo,/restored automatically/, 'Restore did not complete: '+JSON.stringify(restoreState));
+  await page.waitForTimeout(1500);
+  const restoreState=await page.evaluate(()=>({status:document.querySelector('#status').textContent,audioInfo:document.querySelector('#audioInfo').textContent,toast:document.querySelector('#toast')?.textContent||'',layers:document.querySelectorAll('#layers .layer').length}));
+  assert.match(restoreState.audioInfo,/restored automatically/, 'Restore did not complete: '+JSON.stringify(restoreState)+' diagnostics='+JSON.stringify(diagnostics));
   await page.waitForFunction(() => document.querySelectorAll('#layers .layer').length===1);
   const restored=await page.evaluate(()=>({audio:document.querySelector('#audio').src.startsWith('data:audio/'),image:document.querySelector('#layers .layer')?.textContent||''}));
   assert.equal(restored.audio,true);
