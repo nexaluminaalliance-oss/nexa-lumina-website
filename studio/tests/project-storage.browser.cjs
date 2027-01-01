@@ -48,7 +48,13 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
     return !!p && p.assets.length===2;
   },null,{timeout:10000});
   const stored=await page.evaluate(async()=>{
-    const p=await NLAProjectStore.getProject('studio-current-project');
+    let p;
+    for(let attempt=0;attempt<10;attempt++){
+      p=await NLAProjectStore.getProject('studio-current-project');
+      if(p?.assets?.length===2)break;
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    if(!p?.assets)throw new Error('Project metadata was not available after the save signal.');
     const records=await Promise.all(p.assets.map(a=>NLAProjectStore.getAsset(a.storageKey)));
     return {project:p,records:records.map(r=>({id:r?.id,blob:r?.blob instanceof Blob,size:r?.blob?.size}))};
   });
