@@ -99,3 +99,17 @@ test('timeline clips are keyboard-accessible controls with seek and selection ac
   assert.match(html, /if\(track\.kind==='video'/);
   assert.match(html, /'text-clip',\(\)=>at\(/);
 });
+
+test('timeline clip editor validates, applies and persists timing edits', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="clipStart"/);
+  assert.match(html, /id="clipDuration"/);
+  assert.match(html, /id="applyClipEdit"/);
+  assert.match(html, /function nlaApplyClipEdit\(\)/);
+  assert.match(html, /start\+duration>total/);
+  assert.match(html, /extensions\.timelineEdits\[nlaSelectedClip/);
+  assert.match(html, /previous\?\.extensions\?\.timelineEdits/);
+  assert.match(html, /clip-audio-main/);
+  assert.match(html, /segment-\+index/);
+});
