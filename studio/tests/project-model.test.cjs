@@ -1,0 +1,57 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const model = require('../project-model.js');
+
+test('creates a named version 3 project with stable identity', () => {
+  const project = model.createProject({ title: 'Pilot episode', productionType: 'podcast' });
+  assert.equal(project.format, 'nla-production-project');
+  assert.equal(project.version, 3);
+  assert.equal(project.metadata.title, 'Pilot episode');
+  assert.equal(project.metadata.productionType, 'podcast');
+  assert.ok(project.id);
+});
+
+test('models an imported audio asset and its timeline clip', () => {
+  const project = model.createProject({ title: 'Podcast pilot' });
+  const asset = model.createAsset({ name: 'recording.mp3', type: 'audio/mpeg', size: 4096 }, 'audio');
+  asset.storageKey = asset.id;
+  project.assets.push(asset);
+  const track = model.createTrack('audio', 'Recording');
+  track.clips.push(model.createClip(asset, { start: 0, sourceStart: 0, sourceEnd: 42 }));
+  project.timeline.tracks.push(track);
+  assert.equal(model.validateProject(project).valid, true);
+  assert.equal(project.timeline.tracks[0].clips[0].assetId, asset.id);
+});
+
+test('detects missing asset references and missing storage keys', () => {
+  const project = model.createProject();
+  const asset = model.createAsset({ name: 'audio.wav', type: 'audio/wav' }, 'audio');
+  project.assets.push(asset);
+  const track = model.createTrack('audio');
+  track.clips.push(model.createClip(asset));
+  project.timeline.tracks.push(track);
+  const result = model.validateProject(project);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.includes('storage key')));
+  project.assets[0].storageKey = asset.id;
+  project.timeline.tracks[0].clips[0].assetId = 'missing';
+  assert.ok(model.validateProject(project).errors.some(error => error.includes('missing asset')));
+});
+
+test('adapts existing Studio v2 content without discarding legacy data', () => {
+  const project = model.adaptV2({
+    format: 'nla-studio-project', version: 2, duration: 60,
+    stage: { width: 960, height: 540 }, layers: [{ type: 'text', text: 'Title' }],
+    audio: { name: 'old.wav', dataUrl: 'data:audio/wav;base64,AA==' },
+    lyrics: [{ text: 'Hello', start: 1, end: 2 }]
+  });
+  assert.equal(project.timeline.duration, 60);
+  assert.equal(project.extensions.legacyStudioV2.layers[0].text, 'Title');
+  assert.equal(project.extensions.legacyAudioDataUrl, 'data:audio/wav;base64,AA==');
+  assert.equal(project.transcript.segments[0].text, 'Hello');
+});
+
+test('rejects unsupported legacy formats', () => {
+  assert.throws(() => model.adaptV2({ format: 'other', version: 2, layers: [] }), /Unsupported legacy/);
+});
