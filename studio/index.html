@@ -65,14 +65,14 @@ async function nlaBuildStoredProject(snapshot){
   project.timeline.tracks.forEach(track=>track.clips.forEach(clip=>{if(clip.assetId===generatedAudioId)clip.assetId=audioAsset.id}));
   const blob=await nlaDataUrlBlob(snapshot.audio.dataUrl);
   audioAsset.mimeType=blob.type||'application/octet-stream';audioAsset.size=blob.size;
-  assetsToWrite.push({id:audioAsset.id,blob,metadata:{projectId:project.id,kind:'audio',name:audioAsset.name,mimeType:audioAsset.mimeType,size:blob.size}});
+  assetsToWrite.push({id:audioAsset.id,blob,source:snapshot.audio.dataUrl,metadata:{projectId:project.id,kind:'audio',name:audioAsset.name,mimeType:audioAsset.mimeType,size:blob.size}});
  }
  const layerRecords=[];
  for(const layer of snapshot.layers){
   if(layer.type==='image'&&layer.src){
    const assetId='asset-'+layer.id,blob=await nlaDataUrlBlob(layer.src);
    const asset={id:assetId,kind:'image',name:layer.name||'Image',mimeType:blob.type||'application/octet-stream',storageKey:assetId,size:blob.size,duration:null};
-   project.assets.push(asset);assetsToWrite.push({id:assetId,blob,metadata:{projectId:project.id,kind:'image',name:asset.name,mimeType:asset.mimeType,size:blob.size}});
+   project.assets.push(asset);assetsToWrite.push({id:assetId,blob,source:layer.src,metadata:{projectId:project.id,kind:'image',name:asset.name,mimeType:asset.mimeType,size:blob.size}});
    layerRecords.push(nlaLegacyLayerWithoutSource(layer,assetId));
   }else layerRecords.push(nlaLegacyLayerWithoutSource(layer,null));
  }
@@ -83,10 +83,9 @@ async function nlaBuildStoredProject(snapshot){
  const check=model.validateProject(project);
  if(!check.valid)throw new Error(check.errors.join(' '));
  for(const item of assetsToWrite){
-  const signature=item.id+':'+item.blob.size+':'+item.metadata.mimeType;
-  if(nlaAssetSignatures.get(item.id)!==signature){
+  if(nlaAssetSignatures.get(item.id)!==item.source){
    await store.saveAsset(item.id,item.blob,item.metadata);
-   nlaAssetSignatures.set(item.id,signature);
+   nlaAssetSignatures.set(item.id,item.source);
   }
  }
  await store.saveProject(project);
