@@ -1,0 +1,67 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+function wavFile() {
+  const rate = 8000, samples = rate, data = Buffer.alloc(samples * 2);
+  for (let i = 0; i < samples; i++) data.writeInt16LE(Math.round(Math.sin(2 * Math.PI * 440 * i / rate) * 5000), i * 2);
+  const head = Buffer.alloc(44);
+  head.write('RIFF',0); head.writeUInt32LE(36 + data.length,4); head.write('WAVE',8);
+  head.write('fmt ',12); head.writeUInt32LE(16,16); head.writeUInt16LE(1,20);
+  head.writeUInt16LE(1,22); head.writeUInt32LE(rate,24); head.writeUInt32LE(rate*2,28);
+  head.writeUInt16LE(2,32); head.writeUInt16LE(16,34); head.write('data',36); head.writeUInt32LE(data.length,40);
+  return Buffer.concat([head,data]);
+}
+test('Android-sized Chromium saves and restores project metadata and media Blobs separately', async t => {
+  const server = http.createServer((req,res) => {
+    const pathname = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    const file = path.resolve(root, '.' + pathname);
+    if (!file.startsWith(root + path.sep) && file !== path.join(root,'index.html')) { res.writeHead(403).end(); return; }
+    fs.readFile(file,(err,bytes) => {
+      if(err){res.writeHead(404).end();return;}
+      res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'}).end(bytes);
+    });
+  });
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+  t.after(() => server.close());
+  const browser = await chromium.launch({headless:true});
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, isMobile:true, hasTouch:true });
+  const page = await context.newPage();
+  await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({status:200,contentType:'application/javascript',body:'/* Turnstile stub for local persistence test */'}));
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');
+  await page.waitForFunction(() => window.NLAProjectStore && window.NLAProjectModel);
+  await page.locator('#imageFile').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/F7sAAAAASUVORK5CYII=','base64')});
+  await page.waitForFunction(() => document.querySelectorAll('#layers .layer').length===1);
+  await page.locator('#audioFile').setInputFiles({name:'test.wav',mimeType:'audio/wav',buffer:wavFile()});
+  await page.waitForFunction(() => document.querySelector('#audioInfo').textContent.includes('test.wav'));
+  await page.waitForFunction(async () => {
+    const p=await window.NLAProjectStore.getProject('studio-current-project');
+    return !!p && p.assets.length===2;
+  },null,{timeout:10000});
+  const stored=await page.evaluate(async()=>{
+    const p=await NLAProjectStore.getProject('studio-current-project');
+    const records=await Promise.all(p.assets.map(a=>NLAProjectStore.getAsset(a.storageKey)));
+    return {project:p,records:records.map(r=>({id:r?.id,blob:r?.blob instanceof Blob,size:r?.blob?.size}))};
+  });
+  assert.equal(stored.project.format,'nla-production-project');
+  assert.equal(stored.project.assets.length,2);
+  assert.ok(stored.records.every(r=>r.blob&&r.size>0),'each media asset must be stored as a Blob');
+  assert.equal(JSON.stringify(stored.project).includes('data:audio/'),false,'project metadata must not embed the audio data URL');
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#audioInfo').textContent.includes('restored automatically'),null,{timeout:10000});
+  await page.waitForFunction(() => document.querySelectorAll('#layers .layer').length===1);
+  const restored=await page.evaluate(()=>({audio:document.querySelector('#audio').src.startsWith('data:audio/'),image:document.querySelector('#layers .layer')?.textContent||''}));
+  assert.equal(restored.audio,true);
+  assert.match(restored.image,/test\.png/);
+  assert.deepEqual(errors,[]);
+  await context.close();
+});
