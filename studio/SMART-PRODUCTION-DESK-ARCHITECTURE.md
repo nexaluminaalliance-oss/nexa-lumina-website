@@ -194,3 +194,14 @@ The first interactive timeline editing pass is committed.
 The clip timing controls now support editing selected video, audio and transcript clips by start time and duration. Changes are validated against project bounds and source-media duration, then written to the local project. Stable clip IDs and the `timelineEdits` project extension preserve timing changes across autosave rebuilds. The selected clip is restored after autosave refresh so the inspector does not unexpectedly clear while the user is editing.
 
 The editor is numeric-input based; drag handles and waveform editing remain future work. Automated and physical-device execution is still pending.
+
+
+### CI investigation checkpoint — 1 January 2027
+
+- Corrected several over-escaped regular expressions in the Studio integration tests so they check the actual HTML/script strings.
+- Added a `workflow_dispatch` trigger to the Studio validation workflow, alongside its existing push and pull-request triggers.
+- The repository is public and the connected GitHub identity has admin, maintain, and push permissions.
+- GitHub's commit-run lookup still returns no workflow runs for the latest push, and the commit status endpoint returns no statuses. This does not establish whether Actions are disabled, restricted by repository policy, or whether the connector is not surfacing the runs.
+- The available GitHub integration exposes run lookup and rerun operations, but no workflow-dispatch operation. Therefore a manual dispatch could not be initiated from this session.
+
+**Verification remains pending.** Do not interpret the absence of runs as a passing test result.
