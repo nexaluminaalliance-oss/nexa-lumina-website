@@ -163,3 +163,12 @@ The first persistence integration is now wired into the existing Studio page on 
 ### Verification boundary
 
 The GitHub Actions workflow has been committed, but no workflow run was returned for the latest branch commit. Therefore CI is not yet verified. The IndexedDB operations have not been exercised in a real Android browser, and project save/reopen is not yet accepted as device-verified. No deployment or merge has occurred.
+
+
+## Browser acceptance test added — 1 January 2027
+
+Added `studio/tests/project-storage.browser.cjs`, a Playwright/Chromium round-trip test designed for a 390×844 mobile viewport. It imports a small image and WAV file, waits for separate project and media records, checks that media is stored as Blob objects rather than embedded in project JSON, reloads the page, and checks that audio and image are restored.
+
+The GitHub Actions workflow now installs Chromium and runs this browser test alongside the Node model tests and existing Studio validator.
+
+**Status:** test source and workflow are committed. No GitHub Actions run has yet been returned for the latest commit, so this browser test is not yet reported as passed. Chromium emulation is not a substitute for a physical Android acceptance test.
