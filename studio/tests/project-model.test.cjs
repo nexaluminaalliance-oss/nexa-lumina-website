@@ -122,3 +122,11 @@ test('image media is represented as a selectable video-lane clip', () => {
   assert.match(html, /clip\.id='clip-video-'/);
   assert.match(html, /This clip cannot be longer than its source media/);
 });
+
+test('timeline selection survives autosave refresh using stable clip identity', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /const selectedId=nlaSelectedClip/);
+  assert.match(html, /find\(item=>item\.id===selectedId\)/);
+  assert.match(html, /else if\(clipMatch\)nlaSelectClip\(clipMatch\)/);
+});
