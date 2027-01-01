@@ -41,7 +41,22 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   page.on('console',message=>{if(message.type()==='warning'||message.type()==='error')diagnostics.push(message.text())});
   await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');
   await page.waitForFunction(() => window.NLAProjectStore && window.NLAProjectModel);
-  await page.waitForFunction(() => document.querySelector('#status')?.textContent === 'Production desk ready', null, { timeout: 10000 });
+  try {
+    await page.waitForFunction(() => {
+      const status = document.querySelector('#status')?.textContent || '';
+      return status === 'Production desk ready' || status === 'Production restored from local library' || status === 'Previous project recovered · upgrading storage' || status === 'Recovery needs attention';
+    }, null, { timeout: 10000 });
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      status: document.querySelector('#status')?.textContent || '',
+      storeReady: !!window.NLAProjectStore,
+      modelReady: !!window.NLAProjectModel,
+      databaseNames: indexedDB.databases ? null : 'unavailable'
+    }));
+    throw new Error('Studio recovery did not reach a terminal state: ' + JSON.stringify(state) + ' pageErrors=' + JSON.stringify(errors) + ' console=' + JSON.stringify(diagnostics) + ' cause=' + error.message);
+  }
+  const recoveryStatus = await page.locator('#status').textContent();
+  assert.notEqual(recoveryStatus, 'Recovery needs attention', 'Studio recovery failed before persistence test: ' + JSON.stringify({ recoveryStatus, errors, diagnostics }));
   await page.evaluate(() => {
     window.__storageEvents=[];
     for(const method of ['saveAsset','saveProject','getProject']){
