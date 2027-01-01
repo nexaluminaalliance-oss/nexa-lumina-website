@@ -1,0 +1,30 @@
+name: Studio project storage validation
+on:
+  push:
+    branches:
+      - feature/smart-production-desk-foundation
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'studio/**'
+      - 'scripts/validate-studio.mjs'
+      - '.github/workflows/studio-project-storage.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check project modules
+        run: |
+          node --check studio/project-model.js
+          node --check studio/project-store.js
+      - name: Run project model and storage wiring tests
+        run: node --test studio/tests/project-model.test.cjs
+      - name: Run Studio integration validation
+        run: node scripts/validate-studio.mjs
