@@ -113,3 +113,12 @@ test('timeline clip editor validates, applies and persists timing edits', () => 
   assert.match(html, /clip-audio-main/);
   assert.match(html, /segment-\+index/);
 });
+
+test('image media is represented as a selectable video-lane clip', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /const visualAssets=project\.assets\.filter\(asset=>asset\.kind==='image'\)/);
+  assert.match(html, /model\.createTrack\('video','Visuals'\)/);
+  assert.match(html, /clip\.id='clip-video-'/);
+  assert.match(html, /This clip cannot be longer than its source media/);
+});
