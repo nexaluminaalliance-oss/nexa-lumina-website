@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17231f"><meta name="description" content="A lightweight scene and motion workspace by Nexa Lumina Alliance."><title>Nexa Lumina Studio</title><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#101713;color:#f1f2ed;--p:#192720;--l:#34483b;--g:#d9bf7f;--m:#aab7ad}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#294033,transparent 45%),#101713}.bar{height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--l)}.brand{display:flex;gap:10px;align-items:center}.mark{border:1px solid var(--g);border-radius:10px;color:var(--g);font:24px Georgia;width:34px;height:34px;display:grid;place-items:center}.brand b,.brand small{display:block;letter-spacing:.12em}.brand b{font-size:10px}.brand small{font-size:8px;color:var(--m)}.status{font-size:10px;color:var(--m)}main{max-width:1200px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}.head{display:flex;justify-content:space-between;align-items:center}.eyebrow{font-size:9px;letter-spacing:.17em;color:var(--g);font-weight:800;margin:0 0 6px}.head h1{font:500 30px Georgia;margin:0 0 15px}.pill{font-size:9px;color:var(--m);border:1px solid var(--l);padding:6px 9px;border-radius:20px}.stage{position:relative;border:1px solid var(--l);border-radius:12px;overflow:hidden;background:#0b100d}.stage canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#e8e1d1;touch-action:none}.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:5px;color:#526356;pointer-events:none}.empty strong{font:20px Georgia}.empty small{font-size:11px}.transport{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0}.btn{border:1px solid var(--l);border-radius:8px;background:#203128;color:#f1f2ed;padding:10px 12px;font-size:11px;font-weight:650;cursor:pointer}.btn:disabled{opacity:.4}.primary{background:var(--g);border-color:var(--g);color:#172018}.time{font-size:10px;color:var(--m);white-space:nowrap}.transport input{flex:1;min-width:90px;accent-color:var(--g)}.note,.help{font-size:10px;color:var(--m);line-height:1.5}.panel{background:#17231f;border:1px solid var(--l);border-radius:12px;overflow:hidden;align-self:start}.sect{padding:15px;border-bottom:1px solid var(--l)}.sect:last-child{border:0}.sect h2{font:17px Georgia;margin:0 0 12px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tool{background:#213329;border:1px solid #3b5445;border-radius:9px;color:white;text-align:left;padding:11px;cursor:pointer}.tool span{display:block;color:var(--g);font-size:20px}.tool b,.tool small{display:block}.tool b{font-size:11px}.tool small{font-size:9px;color:var(--m)}.layers{display:grid;gap:5px}.layer{display:block;text-align:left;background:#203027;color:white;border:1px solid transparent;border-radius:7px;padding:9px;font-size:11px;overflow:hidden;text-overflow:ellipsis}.layer.sel{border-color:var(--g)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fields label{font-size:9px;color:var(--m);display:grid;gap:4px}.fields input{width:100%;min-width:0;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:7px;font-size:12px}.wide{grid-column:1/-1}.stack{display:grid;gap:7px}.stack .btn{width:100%}footer{max-width:1200px;margin:auto;padding:0 20px 20px;color:#78877c;font-size:9px;display:flex;justify-content:space-between}#toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,15px);opacity:0;background:#e9dfc6;color:#172018;padding:10px 13px;border-radius:8px;font-size:11px;transition:.2s;z-index:5}#toast.show{opacity:1;transform:translate(-50%,0)}@media(max-width:800px){main{grid-template-columns:1fr;padding:12px}.panel{display:grid;grid-template-columns:1fr 1fr}.sect:nth-child(2n){border-right:0}.sect:nth-child(n+3){border-top:1px solid var(--l)}.head h1{font-size:25px}}@media(max-width:520px){.panel{display:block}.sect{border-right:0!important}.head h1{font-size:23px}.pill{font-size:8px}footer{padding:0 12px 16px;display:grid;gap:5px}.transport .time{margin-left:auto}}
-.assistant textarea,.assistant select{width:100%;background:#0f1913;border:1px solid var(--l);border-radius:7px;color:#f1f2ed;padding:10px;font:12px system-ui}.assistant textarea{min-height:105px;resize:vertical}.assistant .btn{width:100%;margin-top:8px}.state{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--m);margin:7px 0 12px}.dot{width:7px;height:7px;border-radius:50%;background:#c8a95e;display:inline-block}.assistant .help{margin:8px 0 0}. .media{display:grid;gap:8px;margin-top:12px}.lyric-list{display:grid;gap:7px;margin-top:9px}.lyric-row{display:grid;grid-template-columns:1fr 64px 64px;gap:5px}.lyric-row input{min-width:0;width:100%;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:7px;font-size:11px}.lyric-row button{grid-column:1/-1}.lyric-active{outline:1px solid var(--g)}.timeline-panel{margin:14px 0;padding:15px;background:#17231f;border:1px solid var(--l);border-radius:12px;overflow:hidden}.timeline-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.timeline-head h2{font:17px Georgia;margin:0 0 8px}.timeline-ruler{display:flex;justify-content:space-between;color:var(--m);font:9px ui-monospace,monospace;padding:10px 0 5px 66px}.timeline-lane{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:center;margin:7px 0}.timeline-lane>b{font-size:9px;letter-spacing:.1em;color:var(--m)}.lane-track{position:relative;display:flex;align-items:center;gap:5px;min-width:0;min-height:36px;padding:4px;background:#0f1913;border:1px solid #2c4034;border-radius:6px;overflow:hidden}.lane-empty{font-size:9px;color:#748579;padding:5px}.lane-clip{min-width:0;height:24px;padding:5px 7px;border-radius:4px;background:#345343;border:1px solid #58765f;color:#f1f2ed;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lane-clip.audio-clip{background:#625338;border-color:#9a8150}.lane-clip.text-clip{background:#344b63;border-color:#587797}.timeline-foot{font-size:9px;color:var(--m);margin:9px 0 0}@media(max-width:520px){.timeline-panel{padding:11px}.timeline-head .pill{max-width:110px;overflow:hidden;text-overflow:ellipsis}.timeline-lane{grid-template-columns:48px minmax(0,1fr);gap:5px}}.lane-clip{cursor:pointer;text-align:left;flex:0 0 auto}.lane-clip:focus-visible{outline:2px solid var(--g);outline-offset:2px}.lane-clip:active{filter:brightness(1.2)}</style></head><body>
+.assistant textarea,.assistant select{width:100%;background:#0f1913;border:1px solid var(--l);border-radius:7px;color:#f1f2ed;padding:10px;font:12px system-ui}.assistant textarea{min-height:105px;resize:vertical}.assistant .btn{width:100%;margin-top:8px}.state{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--m);margin:7px 0 12px}.dot{width:7px;height:7px;border-radius:50%;background:#c8a95e;display:inline-block}.assistant .help{margin:8px 0 0}. .media{display:grid;gap:8px;margin-top:12px}.lyric-list{display:grid;gap:7px;margin-top:9px}.lyric-row{display:grid;grid-template-columns:1fr 64px 64px;gap:5px}.lyric-row input{min-width:0;width:100%;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:7px;font-size:11px}.lyric-row button{grid-column:1/-1}.lyric-active{outline:1px solid var(--g)}.timeline-panel{margin:14px 0;padding:15px;background:#17231f;border:1px solid var(--l);border-radius:12px;overflow:hidden}.timeline-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.timeline-head h2{font:17px Georgia;margin:0 0 8px}.timeline-ruler{display:flex;justify-content:space-between;color:var(--m);font:9px ui-monospace,monospace;padding:10px 0 5px 66px}.timeline-lane{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:center;margin:7px 0}.timeline-lane>b{font-size:9px;letter-spacing:.1em;color:var(--m)}.lane-track{position:relative;display:flex;align-items:center;gap:5px;min-width:0;min-height:36px;padding:4px;background:#0f1913;border:1px solid #2c4034;border-radius:6px;overflow:hidden}.lane-empty{font-size:9px;color:#748579;padding:5px}.lane-clip{min-width:0;height:24px;padding:5px 7px;border-radius:4px;background:#345343;border:1px solid #58765f;color:#f1f2ed;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lane-clip.audio-clip{background:#625338;border-color:#9a8150}.lane-clip.text-clip{background:#344b63;border-color:#587797}.timeline-foot{font-size:9px;color:var(--m);margin:9px 0 0}@media(max-width:520px){.timeline-panel{padding:11px}.timeline-head .pill{max-width:110px;overflow:hidden;text-overflow:ellipsis}.timeline-lane{grid-template-columns:48px minmax(0,1fr);gap:5px}}.lane-clip{cursor:pointer;text-align:left;flex:0 0 auto}.lane-clip:focus-visible{outline:2px solid var(--g);outline-offset:2px}.lane-clip:active{filter:brightness(1.2)}.clip-editor{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin-top:12px;padding-top:12px;border-top:1px solid var(--l)}.clip-editor-title{grid-column:1/-1;display:grid;gap:3px}.clip-editor-title b{font-size:11px}.clip-editor label{display:grid;gap:4px;color:var(--m);font-size:9px}.clip-editor input{width:100%;min-width:0;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:8px;font-size:12px}.clip-editor .btn{grid-column:1/-1}@media(max-width:520px){.clip-editor{grid-template-columns:1fr 1fr}}</style></head><body>
 <header class="bar"><div class="brand"><span class="mark">N</span><div><b>NEXA LUMINA</b><small>STUDIO · EARLY ACCESS</small></div></div><span class="status" id="status">Local workspace</span></header>
 <main><section><div class="head"><div><p class="eyebrow">SCENE WORKSPACE</p><h1>Make a scene move.</h1></div><span class="pill">5-second scene</span></div><div class="stage"><canvas id="c" width="960" height="540"></canvas><div id="empty" class="empty"><strong>Your stage is ready.</strong><small>Add an image or text layer to begin.</small></div></div><div class="transport"><button class="btn primary" id="play">▶ Play</button><button class="btn" id="stop">■ Stop</button><span class="time"><b id="tm">0.0</b> / 5.0 sec</span><input id="scrub" type="range" min="0" max="5" step=".1" value="0" aria-label="Timeline"></div><p class="note">Set a pose at the playhead, move the playhead, then set another. The studio interpolates between poses.</p>
 <section class="timeline-panel" aria-label="Production timeline">
@@ -10,7 +10,13 @@
  <div class="timeline-lane"><b>VIDEO</b><div class="lane-track" id="videoLane"><span class="lane-empty">Visual clips appear here</span></div></div>
  <div class="timeline-lane"><b>TEXT</b><div class="lane-track" id="textLane"><span class="lane-empty">Transcript and titles appear here</span></div></div>
  <div class="timeline-lane"><b>AUDIO</b><div class="lane-track" id="audioLane"><span class="lane-empty">Audio clips appear here</span></div></div>
- <p class="timeline-foot" id="timelineAssets">Media is kept on this device. AI assistance is not needed for ordinary editing.</p>
+ <div class="clip-editor" aria-label="Selected clip editor">
+ <div class="clip-editor-title"><b id="clipSelection">No clip selected</b><span class="help">Select a timeline clip to edit it.</span></div>
+ <label>Start (seconds)<input id="clipStart" type="number" min="0" max="120" step=".1" value="0" disabled></label>
+ <label>Duration (seconds)<input id="clipDuration" type="number" min=".1" max="120" step=".1" value="3" disabled></label>
+ <button class="btn primary" id="applyClipEdit" disabled>Apply clip changes</button>
+</div>
+<p class="timeline-foot" id="timelineAssets">Media is kept on this device. AI assistance is not needed for ordinary editing.</p>
 </section>
 <section class="sect media"><p class="eyebrow">AUDIO</p><h2>Soundtrack</h2><input id="audioFile" type="file" accept="audio/mpeg,audio/wav,audio/x-wav,.mp3,.wav"><div class="help" id="audioInfo">No audio loaded. MP3 or WAV, up to 20 MB.</div><audio id="audio" controls preload="metadata" style="width:100%;height:34px"></audio></section>
 <section class="sect media"><p class="eyebrow">GĨKŨYŨ TRANSCRIBER · 70/30</p><h2>Transcribe & review</h2><p class="help">The recogniser creates a draft. Listen, correct every line, then approve it into the timeline.</p><label class="help" for="transcribeEndpoint">Secure transcription gateway URL</label><input id="transcribeEndpoint" type="url" inputmode="url" value="https://nla-sunbird-transcriber.asaphwangai.workers.dev" placeholder="https://nla-sunbird-transcriber.asaphwangai.workers.dev" style="width:100%;background:#0f1913;border:1px solid var(--l);border-radius:7px;color:#f1f2ed;padding:9px;font:12px system-ui"><button class="btn primary" id="transcribeBtn" disabled>Transcribe soundtrack</button><p class="help" id="transcribeStatus">Load an MP3/WAV soundtrack above to begin. Gĩkũyũ is sent as language code kik.</p><div id="transcriptReview" class="lyric-list"></div><button class="btn" id="applyTranscript" disabled>Add reviewed lines to timeline</button></section>
@@ -54,6 +60,7 @@ audio.addEventListener('timeupdate',()=>{if(run&&Math.abs(audio.currentTime-t)>.
 const NLA_LEGACY_DB='nla-studio-local',NLA_LEGACY_STORE='projects';
 const NLA_CURRENT_PROJECT_ID='studio-current-project';
 let nlaSaveTimer=0,nlaRestoring=false,nlaStoreQueue=Promise.resolve(),nlaAssetSignatures=new Map();
+let nlaCurrentProject=null,nlaSelectedClip=null;
 function nlaOpenLegacyDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(NLA_LEGACY_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(NLA_LEGACY_STORE))db.createObjectStore(NLA_LEGACY_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function nlaReadLegacy(){return nlaOpenLegacyDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(NLA_LEGACY_STORE,'readonly'),req=tx.objectStore(NLA_LEGACY_STORE).get('current');req.onsuccess=()=>resolve(req.result?.project||null);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close();tx.onerror=()=>{db.close();reject(tx.error)}}))}
 function nlaDataUrlBlob(value){return fetch(value).then(response=>response.blob())}
@@ -85,6 +92,11 @@ async function nlaBuildStoredProject(snapshot){
   }else layerRecords.push(nlaLegacyLayerWithoutSource(layer,null));
  }
  project.extensions.legacyStudioV2={layers:layerRecords,lyrics:Array.isArray(snapshot.lyrics)?snapshot.lyrics:[]};
+ const previous=await store.getProject(NLA_CURRENT_PROJECT_ID);
+ if(previous?.extensions?.timelineEdits)project.extensions.timelineEdits=previous.extensions.timelineEdits;
+ const edits=project.extensions.timelineEdits||{};
+ for(const track of project.timeline.tracks)for(const clip of track.clips){const edit=edits[clip.id];if(edit){clip.start=edit.start;clip.sourceEnd=(Number(clip.sourceStart)||0)+edit.duration}}
+ for(const segment of project.transcript.segments){const edit=edits[segment.id];if(edit){segment.start=edit.start;segment.end=edit.start+edit.duration}}
  delete project.extensions.legacyAudioDataUrl;
  project.transcript.segments=(snapshot.lyrics||[]).map(line=>({id:model.createProject().id,text:String(line.text||''),start:Number(line.start)||0,end:Number(line.end)||0}));
  project.metadata.updatedAt=new Date().toISOString();
@@ -99,7 +111,39 @@ async function nlaBuildStoredProject(snapshot){
  await store.saveProject(project);
  return project;
 }
+function nlaSelectClip(selection){
+ nlaSelectedClip=selection;
+ const start=selection?.kind==='segment'?selection.segment.start:selection?.clip.start;
+ const end=selection?.kind==='segment'?selection.segment.end:selection?.clip.start+Math.max(.1,(selection.clip.sourceEnd||0)-(selection.clip.sourceStart||0));
+ $('clipSelection').textContent=selection?.label||'No clip selected';
+ $('clipStart').disabled=!selection;$('clipDuration').disabled=!selection;$('applyClipEdit').disabled=!selection;
+ if(selection){$('clipStart').value=Math.max(0,Number(start)||0).toFixed(1);$('clipDuration').value=Math.max(.1,(Number(end)||3)-(Number(start)||0)).toFixed(1)}
+}
+async function nlaApplyClipEdit(){
+ if(!nlaCurrentProject||!nlaSelectedClip)return;
+ const start=Number($('clipStart').value),duration=Number($('clipDuration').value);
+ const total=Math.max(.1,Number(nlaCurrentProject.timeline.duration)||D);
+ if(!Number.isFinite(start)||!Number.isFinite(duration)||start<0||duration<.1||start+duration>total){msg('Clip must fit inside the project duration.');return}
+ if(nlaSelectedClip.kind==='segment'){
+  nlaSelectedClip.segment.start=start;nlaSelectedClip.segment.end=start+duration;
+ }else{
+  const clip=nlaSelectedClip.clip,sourceLength=Math.max(.1,(Number(clip.sourceEnd)||duration)-(Number(clip.sourceStart)||0));
+  clip.start=start;clip.sourceEnd=(Number(clip.sourceStart)||0)+Math.min(duration,sourceLength);
+ }
+ nlaCurrentProject.metadata.updatedAt=new Date().toISOString();
+ nlaCurrentProject.extensions=nlaCurrentProject.extensions||{};
+ nlaCurrentProject.extensions.timelineEdits=nlaCurrentProject.extensions.timelineEdits||{};
+ nlaCurrentProject.extensions.timelineEdits[nlaSelectedClip.kind==='segment'?nlaSelectedClip.segment.id:nlaSelectedClip.clip.id]={start,duration};
+ try{
+  await window.NLAProjectStore.saveProject(nlaCurrentProject);
+  nlaRenderTimeline(nlaCurrentProject);
+  nlaSelectClip(nlaSelectedClip);
+  msg('Clip timing saved on this device.');
+ }catch(err){console.warn('Clip edit save failed',err);msg('Could not save this clip change.')}
+}
+$('applyClipEdit').addEventListener('click',nlaApplyClipEdit);
 function nlaRenderTimeline(project){
+ nlaCurrentProject=project||null;
  const title=project?.metadata?.title||audioName||'Untitled production';
  const duration=Math.max(.1,Number(project?.timeline?.duration)||D||5);
  $('timelineTitle').textContent=title;
@@ -107,6 +151,7 @@ function nlaRenderTimeline(project){
  $('timelineEnd').textContent='00:'+String(Math.floor(duration)).padStart(2,'0');
  const lanes={video:$('videoLane'),text:$('textLane'),audio:$('audioLane')};
  Object.values(lanes).forEach(el=>el.innerHTML='');
+ nlaSelectClip(null);
  const add=(lane,label,start,end,kind,onSelect)=>{
   const el=document.createElement('button');el.type='button';el.className='lane-clip '+kind;
   const left=Math.max(0,Math.min(100,(start/duration)*100));
@@ -119,12 +164,13 @@ function nlaRenderTimeline(project){
   const asset=(project.assets||[]).find(a=>a.id===clip.assetId);if(!asset)continue;
   const start=Number(clip.start)||0,end=start+Math.max(.2,(clip.sourceEnd||duration)-(clip.sourceStart||0));
   add(lanes[track.kind],asset.name||track.name,start,end,track.kind==='audio'?'audio-clip':'',()=>{
+   nlaSelectClip({kind:'clip',clip,label:asset.name||track.name});
    at(start);
    if(track.kind==='audio'&&$('audio').src){try{$('audio').currentTime=Math.max(0,clip.sourceStart||0)}catch{}}
    if(track.kind==='video'&&asset.id.startsWith('asset-')){const layerId=asset.id.slice(6);if(items.some(item=>item.id===layerId))choose(layerId)}
   });
  }
- for(const seg of project?.transcript?.segments||[])add(lanes.text,String(seg.text||'Text').slice(0,38),Number(seg.start)||0,Number(seg.end)||((Number(seg.start)||0)+2),'text-clip',()=>at(Number(seg.start)||0));
+ for(const seg of project?.transcript?.segments||[])add(lanes.text,String(seg.text||'Text').slice(0,38),Number(seg.start)||0,Number(seg.end)||((Number(seg.start)||0)+2),'text-clip',()=>{nlaSelectClip({kind:'segment',segment:seg,label:String(seg.text||'Text').slice(0,38)});at(Number(seg.start)||0)});
  for(const [kind,lane] of Object.entries(lanes))if(!lane.children.length){const empty=document.createElement('span');empty.className='lane-empty';empty.textContent=kind==='video'?'No video clips yet':kind==='text'?'No text clips yet':'No audio clips yet';lane.append(empty)}
  $('timelineAssets').textContent=(project?.assets?.length||0)+' media asset(s) · '+(tracks.length)+' track(s) · local editing uses no AI credits.';
 }
