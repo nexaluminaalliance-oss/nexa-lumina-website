@@ -96,6 +96,13 @@ async function nlaBuildStoredProject(snapshot){
    layerRecords.push(nlaLegacyLayerWithoutSource(layer,assetId));
   }else layerRecords.push(nlaLegacyLayerWithoutSource(layer,null));
  }
+ const visualAssets=project.assets.filter(asset=>asset.kind==='image');
+ if(visualAssets.length){
+  const videoTrack=model.createTrack('video','Visuals');videoTrack.id='track-video-main';
+  visualAssets.forEach((asset,index)=>videoTrack.clips.push(model.createClip(asset,{start:0,sourceStart:0,sourceEnd:project.timeline.duration||D})));
+  videoTrack.clips.forEach((clip,index)=>{clip.id='clip-video-'+index});
+  project.timeline.tracks.push(videoTrack);
+ }
  project.extensions.legacyStudioV2={layers:layerRecords,lyrics:Array.isArray(snapshot.lyrics)?snapshot.lyrics:[]};
  const previous=await store.getProject(NLA_CURRENT_PROJECT_ID);
  if(previous?.extensions?.timelineEdits)project.extensions.timelineEdits=previous.extensions.timelineEdits;
@@ -133,7 +140,8 @@ async function nlaApplyClipEdit(){
   nlaSelectedClip.segment.start=start;nlaSelectedClip.segment.end=start+duration;
  }else{
   const clip=nlaSelectedClip.clip,sourceLength=Math.max(.1,(Number(clip.sourceEnd)||duration)-(Number(clip.sourceStart)||0));
-  clip.start=start;clip.sourceEnd=(Number(clip.sourceStart)||0)+Math.min(duration,sourceLength);
+  if(duration>sourceLength+.05){msg('This clip cannot be longer than its source media.');return}
+  clip.start=start;clip.sourceEnd=(Number(clip.sourceStart)||0)+duration;
  }
  nlaCurrentProject.metadata.updatedAt=new Date().toISOString();
  nlaCurrentProject.extensions=nlaCurrentProject.extensions||{};
