@@ -41,6 +41,18 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   page.on('console',message=>{if(message.type()==='warning'||message.type()==='error')diagnostics.push(message.text())});
   await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');
   await page.waitForFunction(() => window.NLAProjectStore && window.NLAProjectModel);
+  await page.evaluate(() => {
+    window.__storageEvents=[];
+    for(const method of ['saveAsset','saveProject','getProject']){
+      const original=window.NLAProjectStore[method].bind(window.NLAProjectStore);
+      window.NLAProjectStore[method]=async(...args)=>{
+        const id=method==='saveProject'?args[0]?.id:args[0];
+        window.__storageEvents.push({phase:'start',method,id,assets:method==='saveProject'?args[0]?.assets?.map(a=>a.id):undefined});
+        try{const result=await original(...args);window.__storageEvents.push({phase:'done',method,id,assets:method==='saveProject'?result?.assets?.map(a=>a.id):undefined});return result}
+        catch(error){window.__storageEvents.push({phase:'error',method,id,message:error.message});throw error}
+      };
+    }
+  });
   await page.locator('#imageFile').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/F7sAAAAASUVORK5CYII=','base64')});
   await page.waitForFunction(() => document.querySelectorAll('#layers .layer').length===1);
   await page.locator('#audioFile').setInputFiles({name:'test.wav',mimeType:'audio/wav',buffer:wavFile()});
@@ -56,7 +68,7 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
       if(p?.assets?.length===2)break;
       await new Promise(resolve=>setTimeout(resolve,250));
     }
-    if(!p?.assets)throw new Error('Project metadata was not available after the save signal.');
+    if(!p?.assets){const all=await NLAProjectStore.listProjects();throw new Error('Project metadata was not available after the save signal. events='+JSON.stringify(window.__storageEvents)+' records='+JSON.stringify(all.map(x=>({id:x.id,assets:x.assets?.map(a=>a.id)}))));}
     const records=await Promise.all(p.assets.map(a=>NLAProjectStore.getAsset(a.storageKey)));
     return {project:p,records:records.map(r=>({id:r?.id,blob:r?.blob instanceof Blob,size:r?.blob?.size}))};
   });
