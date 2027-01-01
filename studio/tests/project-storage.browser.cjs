@@ -37,7 +37,7 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   await page.route('https://challenges.cloudflare.com/**', route => route.fulfill({status:200,contentType:'application/javascript',body:'/* Turnstile stub for local persistence test */'}));
   const errors=[];
   const diagnostics=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>errors.push({message:e.message,stack:e.stack}));
   page.on('console',message=>{if(message.type()==='warning'||message.type()==='error')diagnostics.push(message.text())});
   await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');
   await page.waitForFunction(() => window.NLAProjectStore && window.NLAProjectModel);
