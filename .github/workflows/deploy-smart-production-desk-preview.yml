@@ -1,0 +1,26 @@
+name: Deploy Smart Production Desk preview
+
+on:
+  push:
+    branches:
+      - feature/smart-production-desk-foundation
+    paths:
+      - "studio/**"
+      - ".github/workflows/deploy-smart-production-desk-preview.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the approved feature branch
+        uses: actions/checkout@v4
+
+      - name: Deploy isolated Cloudflare Pages preview
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy studio --project-name=nla-studio-landscape-preview --branch=smart-production-desk-preview
