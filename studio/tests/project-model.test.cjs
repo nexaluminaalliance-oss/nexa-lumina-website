@@ -88,3 +88,14 @@ test('renders visible video, text and audio timeline lanes from the stored proje
   assert.match(html, /nlaRenderTimeline\(savedProject\)/);
   assert.match(html, /nlaRenderTimeline\(project\)/);
 });
+
+test('timeline clips are keyboard-accessible controls with seek and selection actions', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /document\.createElement\('button'\)/);
+  assert.match(html, /setAttribute\('aria-label'/);
+  assert.match(html, /addEventListener\('click',\(\)=>onSelect\?\.\(\)\)/);
+  assert.match(html, /if\(track\.kind==='audio'/);
+  assert.match(html, /if\(track\.kind==='video'/);
+  assert.match(html, /'text-clip',\(\)=>at\(/);
+});
