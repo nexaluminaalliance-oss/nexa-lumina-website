@@ -1,5 +1,6 @@
 name: Studio project storage validation
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/smart-production-desk-foundation
