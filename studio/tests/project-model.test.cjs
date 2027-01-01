@@ -111,7 +111,7 @@ test('timeline clip editor validates, applies and persists timing edits', () => 
   assert.match(html, /extensions\.timelineEdits\[nlaSelectedClip/);
   assert.match(html, /previous\?\.extensions\?\.timelineEdits/);
   assert.match(html, /clip-audio-main/);
-  assert.match(html, /segment-\+index/);
+  assert.match(html, /segment\.id='segment-'\+index/);
 });
 
 test('image media is represented as a selectable video-lane clip', () => {
