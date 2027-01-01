@@ -61,7 +61,8 @@ async function nlaBuildStoredProject(snapshot){
  const assetsToWrite=[];
  const audioAsset=project.assets.find(asset=>asset.kind==='audio');
  if(audioAsset&&snapshot.audio?.dataUrl){
-  audioAsset.storageKey=audioAsset.id;
+  const generatedAudioId=audioAsset.id;audioAsset.id='asset-audio-current';audioAsset.storageKey=audioAsset.id;
+  project.timeline.tracks.forEach(track=>track.clips.forEach(clip=>{if(clip.assetId===generatedAudioId)clip.assetId=audioAsset.id}));
   const blob=await nlaDataUrlBlob(snapshot.audio.dataUrl);
   audioAsset.mimeType=blob.type||'application/octet-stream';audioAsset.size=blob.size;
   assetsToWrite.push({id:audioAsset.id,blob,metadata:{projectId:project.id,kind:'audio',name:audioAsset.name,mimeType:audioAsset.mimeType,size:blob.size}});
