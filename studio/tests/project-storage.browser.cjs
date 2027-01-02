@@ -111,10 +111,12 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
     return {
       ids: projects.map(project => project.id),
       second: projects.find(project => project.metadata.title === 'Second production'),
-      first: await NLAProjectStore.getProject('studio-current-project')
+      first: await NLAProjectStore.getProject('studio-current-project'),
+      currentId: window.NLAStudioProjectAPI.getCurrentId(),
+      status: document.querySelector('#projectLibraryStatus')?.textContent || ''
     };
   });
-  assert.equal(new Set(libraryState.ids).size, 2, 'each production must have a separate stable ID');
+  assert.equal(new Set(libraryState.ids).size, 2, 'each production must have a separate stable ID: '+JSON.stringify(libraryState));
   assert.equal(libraryState.second.metadata.productionType, 'music');
   assert.equal(libraryState.first.metadata.productionType, 'general');
   assert.ok(libraryState.first.assets.length > 0, 'creating another project must not overwrite the first project media');
