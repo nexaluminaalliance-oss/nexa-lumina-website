@@ -299,10 +299,10 @@ window.NLAStudioProjectAPI={
   const type=allowed.includes(productionType)?productionType:'general';
   clearTimeout(nlaSaveTimer);
   await nlaStoreQueue;
+  const previousId=NLA_CURRENT_PROJECT_ID;
   if(nlaCurrentProject&&!nlaRecoveryPending)await nlaBuildStoredProject(data());
   const fresh=window.NLAProjectModel.createProject({title:cleanTitle,productionType:type});
   NLA_CURRENT_PROJECT_ID=fresh.id;
-  try{localStorage.setItem('nla-active-project-id',NLA_CURRENT_PROJECT_ID)}catch{}
   nlaProjectTitle=cleanTitle;nlaProductionType=type;
   items=[];pick=null;lyrics=[];audioData='';audioName='';t=0;D=5;run=false;
   $('audio').pause();$('audio').removeAttribute('src');$('audio').load();
@@ -310,10 +310,20 @@ window.NLAStudioProjectAPI={
   $('scrub').max=D;$('scrub').value=0;$('tm').textContent='0.0';
   document.querySelector('.head .pill').textContent='5-second scene';
   $('tm').nextSibling.textContent=' / 5.0 sec';
-  const project=await nlaBuildStoredProject(data());
-  nlaRenderTimeline(project);list();renderLyrics();draw();
-  $('status').textContent='New production created';
-  return project;
+  try{
+   const project=await nlaBuildStoredProject(data());
+   if(project.id!==fresh.id)throw new Error('The new production ID changed during save.');
+   await window.NLAProjectStore.saveProject(project);
+   try{localStorage.setItem('nla-active-project-id',fresh.id)}catch{}
+   nlaRenderTimeline(project);list();renderLyrics();draw();
+   $('status').textContent='New production created';
+   window.dispatchEvent(new Event('nla-project-library-change'));
+   return project;
+  }catch(error){
+   NLA_CURRENT_PROJECT_ID=previousId;
+   try{localStorage.setItem('nla-active-project-id',previousId)}catch{}
+   throw error;
+  }
  },
  async openProject(projectId){
   if(!projectId)throw new Error('Choose a production to open.');
