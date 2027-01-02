@@ -105,3 +105,11 @@ test('rejects invalid track operations and unknown clip IDs', () => {
   assert.throws(() => timeline.removeClip(f.project, f.audioTrack.id, 'unknown'), /Clip not found/);
   assert.throws(() => timeline.reorderTrack(f.project, f.videoTrack.id, 9), /out of range/);
 });
+
+
+test('uses a supplied stable ID for the second half of a split', () => {
+  const f = fixture(), added = timeline.addClip(f.project, f.audioTrack.id, f.audio.id, { start: 2, sourceEnd: 12, id: 'stable-source' });
+  const split = timeline.splitClip(added.project, f.audioTrack.id, added.clipId, 7, 'stable-source-split-1');
+  assert.equal(split.clipIds[1], 'stable-source-split-1');
+  assert.equal(split.project.timeline.tracks[0].clips[1].id, 'stable-source-split-1');
+});
