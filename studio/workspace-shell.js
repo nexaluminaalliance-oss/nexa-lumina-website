@@ -102,7 +102,7 @@
 
  const projectCard=document.createElement('section');
  projectCard.className='sect workspace-card project-library-card';
- projectCard.innerHTML='<p class="eyebrow">PROJECT LIBRARY</p><h2>Manage productions</h2><p class="help">Create separate projects for podcasts, music, stories and other work. Each production keeps its own project record and media.</p><div class="project-library-form"><label>Production title<input id="libraryProjectTitle" maxlength="80" placeholder="e.g. Divine Camouflage"></label><label>Production type<select id="libraryProjectType"><option value="podcast">Podcast</option><option value="music">Music / lyrics video</option><option value="story">Story</option><option value="education">Education</option><option value="business">Business media</option><option value="general">General</option></select></label><button class="btn primary" id="createProductionProject">＋ Create new production</button></div><div class="project-library-divider"></div><label class="project-library-open-label" for="libraryProjectSelect">Saved productions</label><select id="libraryProjectSelect" class="project-library-select"><option value="">Loading productions…</option></select><div class="project-library-actions"><button class="btn" id="openProductionProject">Open selected</button><button class="btn" id="saveProductionDetails">Save details</button><button class="btn" id="refreshProductionProjects">Refresh list</button></div><p class="help" id="projectLibraryStatus" role="status">Projects are stored locally on this device.</p>';
+ projectCard.innerHTML='<p class="eyebrow">PROJECT LIBRARY</p><h2>Manage productions</h2><p class="help">Create separate projects for podcasts, music, stories and other work. Each production keeps its own project record and media.</p><div class="project-library-form"><label>Production title<input id="libraryProjectTitle" maxlength="80" placeholder="e.g. Divine Camouflage"></label><label>Production type<select id="libraryProjectType"><option value="podcast">Podcast</option><option value="music">Music / lyrics video</option><option value="story">Story</option><option value="education">Education</option><option value="business">Business media</option><option value="general">General</option></select></label><button type="button" class="btn primary" id="createProductionProject">＋ Create new production</button></div><div class="project-library-divider"></div><label class="project-library-open-label" for="libraryProjectSelect">Saved productions</label><select id="libraryProjectSelect" class="project-library-select"><option value="">Loading productions…</option></select><div class="project-library-actions"><button type="button" class="btn" id="openProductionProject">Open selected</button><button type="button" class="btn" id="saveProductionDetails">Save details</button><button type="button" class="btn" id="refreshProductionProjects">Refresh list</button></div><p class="help" id="projectLibraryStatus" role="status">Projects are stored locally on this device.</p>';
  viewFor('project').prepend(projectCard);
  const projectTitleInput=projectCard.querySelector('#libraryProjectTitle');
  const projectTypeInput=projectCard.querySelector('#libraryProjectType');
@@ -131,13 +131,18 @@
    projectStatus.textContent=projects.length+' saved production'+(projects.length===1?'':'s')+' on this device.';
   }catch(error){projectStatus.textContent='Could not read the local project library: '+error.message}
  }
- projectCard.querySelector('#createProductionProject').addEventListener('click',async()=>{
+ projectCard.querySelector('#createProductionProject').addEventListener('click',async event=>{
+  event.preventDefault();
+  const button=event.currentTarget;
+  button.disabled=true;
+  projectStatus.textContent='Creating production…';
   try{
    const project=await window.NLAStudioProjectAPI.createProject(projectTitleInput.value,projectTypeInput.value);
    await refreshProjects();
    projectSelect.value=project.id;
    projectStatus.textContent='Created “'+project.metadata.title+'”.';
-  }catch(error){projectStatus.textContent=error.message}
+  }catch(error){projectStatus.textContent='Could not create production: '+error.message}
+  finally{button.disabled=false}
  });
  projectCard.querySelector('#openProductionProject').addEventListener('click',async()=>{
   try{
