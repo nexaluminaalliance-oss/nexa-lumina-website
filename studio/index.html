@@ -246,7 +246,12 @@ function nlaRenderTimeline(project){
   const right=document.createElement('span');right.className='clip-trim-handle end';right.dataset.edge='end';right.setAttribute('aria-hidden','true');
   el.append(left,right);
   let drag=null,suppressClick=false;
-  const select=()=>{nlaSelectClip({kind:'clip',clip,label});at(start)};
+  const asset=project.assets.find(item=>item.id===clip.assetId);
+  const select=()=>{
+   nlaSelectClip({kind:'clip',clip,label});at(start);
+   if(track.kind==='audio'&&$('audio').src){try{$('audio').currentTime=Math.max(0,clip.sourceStart||0)}catch{}}
+   if(track.kind==='video'&&asset?.id.startsWith('asset-')){const layerId=asset.id.slice(6);if(items.some(item=>item.id===layerId))choose(layerId)}
+  };
   el.addEventListener('click',event=>{if(suppressClick){suppressClick=false;event.preventDefault();return}select()});
   el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select()}});
   el.addEventListener('pointerdown',event=>{
