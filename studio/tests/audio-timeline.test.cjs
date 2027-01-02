@@ -25,7 +25,7 @@ test('calculates gain with fade-in and fade-out envelopes', () => {
   assert.equal(audio.gainAt(clip, 0), 0);
   assert.equal(audio.gainAt(clip, 1), 0.4);
   assert.equal(audio.gainAt(clip, 3), 0.8);
-  assert.equal(audio.gainAt(clip, 7), 0.6);
+  assert.ok(Math.abs(audio.gainAt(clip, 7) - 0.6) < 1e-9);
   assert.equal(audio.gainAt(clip, 8), 0.4);
   assert.equal(audio.gainAt(clip, 10), 0);
 });
