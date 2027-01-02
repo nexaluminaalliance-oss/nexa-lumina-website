@@ -57,9 +57,10 @@
     let next = project;
     for (const [rootClipId, splitTimes] of Object.entries(splits || {})) {
       if (!Array.isArray(splitTimes)) throw new Error('Stored split points must be arrays.');
-      const track = next.timeline.tracks.find(item => item.clips.some(clip => clip.id === rootClipId));
-      if (!track) throw new Error('Stored split clip was not found: ' + rootClipId);
+      const initialTrack = next.timeline.tracks.find(item => item.clips.some(clip => clip.id === rootClipId));
+      if (!initialTrack) throw new Error('Stored split clip was not found: ' + rootClipId);
       splitTimes.forEach((time, index) => {
+        const track = next.timeline.tracks.find(item => item.id === initialTrack.id);
         const target = track.clips.find(clip => {
           const end = clip.start + timeline.getClipDuration(clip);
           return time > clip.start + 1e-6 && time < end - 1e-6;
