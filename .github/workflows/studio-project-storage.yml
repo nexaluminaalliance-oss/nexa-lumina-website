@@ -29,9 +29,12 @@ jobs:
         run: |
           node --check studio/project-model.js
           node --check studio/project-store.js
+          node --check studio/timeline-controller.js
           node --check studio/tests/project-storage.browser.cjs
       - name: Run project model and storage wiring tests
         run: node --test studio/tests/project-model.test.cjs
+      - name: Run timeline controller tests
+        run: node --test studio/tests/timeline-controller.test.cjs
       - name: Run browser save and reopen test
         run: node --test studio/tests/project-storage.browser.cjs
       - name: Run Studio integration validation
