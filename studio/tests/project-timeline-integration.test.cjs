@@ -69,3 +69,15 @@ test('rejects duplicate visual track creation rather than overwriting existing c
   const project = integration.addVisualTrack(fixture(), ['asset-cover'], 30);
   assert.throws(() => integration.addVisualTrack(project, ['asset-cover'], 30), /already exists/);
 });
+
+
+test('replays stored split points with stable clip IDs', () => {
+  const project = fixture();
+  const next = integration.applyStoredSplits(project, { 'clip-audio-main': [5, 12] });
+  const track = next.timeline.tracks.find(item => item.id === 'track-audio-main');
+  assert.deepEqual(track.clips.map(clip => clip.id), [
+    'clip-audio-main', 'clip-audio-main-split-1', 'clip-audio-main-split-2'
+  ]);
+  assert.deepEqual(track.clips.map(clip => clip.start), [0, 5, 12]);
+  assert.equal(model.validateProject(next).valid, true);
+});
