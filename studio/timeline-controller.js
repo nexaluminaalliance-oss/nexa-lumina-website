@@ -110,7 +110,7 @@
     assertFits(next, clip, asset);
     return next;
   }
-  function splitClip(project, trackId, clipId, timelineTime) {
+  function splitClip(project, trackId, clipId, timelineTime, secondClipId) {
     requireProject(project);
     timelineTime = Number(timelineTime);
     if (!Number.isFinite(timelineTime)) throw new Error('Split time must be finite.');
@@ -119,7 +119,7 @@
     if (!(offset > 0 && offset < duration)) throw new Error('Split point must be inside the clip.');
     const sourceSplit = clip.sourceStart + offset;
     const second = Object.assign({}, clip, {
-      id: makeId('clip'), start: timelineTime, sourceStart: sourceSplit,
+      id: secondClipId || makeId('clip'), start: timelineTime, sourceStart: sourceSplit,
       fadeIn: 0
     });
     clip.sourceEnd = sourceSplit;
