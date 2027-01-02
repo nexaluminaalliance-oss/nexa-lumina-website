@@ -149,7 +149,7 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   assert.equal(restoredTimeline.clips.length, 2, 'split clip structure must survive save and reopen');
   const restoredSplit = restoredTimeline.clips.find(clip => clip.id === 'clip-audio-main-split-1');
   assert.ok(Math.abs(restoredSplit.start - 0.8) < 0.001, 'edited split clip start must survive save and reopen');
-  assert.ok(Math.abs(restoredSplit.sourceEnd - 0.6) < 0.001, 'edited split clip duration must survive save and reopen');
+  assert.ok(Math.abs(restoredSplit.sourceEnd - 0.6) < 0.001, 'edited split clip duration must survive save and reopen: '+JSON.stringify(restoredTimeline));
   assert.deepEqual(errors,[]);
   await context.close();
 });
