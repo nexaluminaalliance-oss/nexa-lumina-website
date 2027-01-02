@@ -284,6 +284,7 @@ async function nlaRestoreLocal(projectId){
   console.warn('NLA production restore failed',err);msg('Could not fully restore the saved project. Your previous backup was not deleted.');
  }finally{
   nlaRecoveryPending=false;
+  window.dispatchEvent(new Event('nla-project-library-change'));
  }
 }
 const nlaOriginalDraw=draw;draw=function(){nlaOriginalDraw();if(!run&&!nlaRecoveryPending)nlaSaveLocal()};
