@@ -92,6 +92,52 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   assert.equal(stored.project.assets.length,2);
   assert.ok(stored.records.every(r=>r.blob&&r.size>0),'each media asset must be stored as a Blob');
   assert.equal(JSON.stringify(stored.project).includes('data:audio/'),false,'project metadata must not embed the audio data URL');
+  assert.ok(await page.evaluate(() => !!window.NLATimelineController && !!window.NLATimelineProjectIntegration));
+  const audioClip = page.locator('#audioLane .lane-clip').first();
+  const laneBox = await page.locator('#audioLane').boundingBox();
+  const clipBox = await audioClip.boundingBox();
+  assert.ok(laneBox && clipBox, 'audio clip must have a visible timeline position');
+  await page.mouse.move(clipBox.x + Math.min(clipBox.width / 2, 20), clipBox.y + clipBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(clipBox.x + Math.min(clipBox.width / 2, 20) + laneBox.width * 0.08, clipBox.y + clipBox.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForFunction(async () => {
+    const project = await window.NLAProjectStore.getProject('studio-current-project');
+    const clip = project?.timeline?.tracks?.find(item => item.id === 'track-audio-main')?.clips?.[0];
+    return !!clip && clip.start > 0.25;
+  }, null, { timeout: 10000 });
+  const endHandle = page.locator('#audioLane .lane-clip .clip-trim-handle.end').first();
+  const handleBox = await endHandle.boundingBox();
+  assert.ok(handleBox, 'audio clip must expose an end trim handle');
+  await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handleBox.x + handleBox.width / 2 - laneBox.width * 0.04, handleBox.y + handleBox.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForFunction(async () => {
+    const project = await window.NLAProjectStore.getProject('studio-current-project');
+    const clip = project?.timeline?.tracks?.find(item => item.id === 'track-audio-main')?.clips?.[0];
+    return !!clip && clip.sourceEnd < 0.9;
+  }, null, { timeout: 10000 });
+  await page.locator('#splitSelectedClip').click();
+  await page.waitForFunction(async () => {
+    const project = await window.NLAProjectStore.getProject('studio-current-project');
+    return project?.timeline?.tracks?.find(item => item.id === 'track-audio-main')?.clips?.length === 2;
+  }, null, { timeout: 10000 });
+  await page.locator('#audioLane .lane-clip').nth(1).click();
+  await page.locator('#clipStart').fill('0.8');
+  await page.locator('#clipDuration').fill('0.2');
+  await page.locator('#applyClipEdit').click();
+  await page.waitForFunction(async () => {
+    const project = await window.NLAProjectStore.getProject('studio-current-project');
+    const clips = project?.timeline?.tracks?.find(item => item.id === 'track-audio-main')?.clips || [];
+    const clip = clips.find(item => item.id === 'clip-audio-main-split-1');
+    return !!clip && Math.abs(clip.start - 0.8) < 0.001 && Math.abs((clip.sourceEnd - clip.sourceStart) - 0.2) < 0.001;
+  }, null, { timeout: 10000 });
+  const expectedTimeline = await page.evaluate(async () => {
+    const project = await NLAProjectStore.getProject('studio-current-project');
+    const track = project.timeline.tracks.find(item => item.id === 'track-audio-main');
+    return track.clips.map(clip => ({ id: clip.id, start: clip.start, sourceStart: clip.sourceStart, sourceEnd: clip.sourceEnd }));
+  });
   await page.reload();
   await page.waitForTimeout(1500);
   const restoreState=await page.evaluate(()=>({status:document.querySelector('#status').textContent,audioInfo:document.querySelector('#audioInfo').textContent,toast:document.querySelector('#toast')?.textContent||'',layers:document.querySelectorAll('#layers .layer').length}));
@@ -100,6 +146,13 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   const restored=await page.evaluate(()=>({audio:document.querySelector('#audio').src.startsWith('data:audio/'),image:document.querySelector('#layers .layer')?.textContent||''}));
   assert.equal(restored.audio,true);
   assert.match(restored.image,/test\.png/);
+  const restoredTimeline = await page.evaluate(async () => {
+    const project = await NLAProjectStore.getProject('studio-current-project');
+    const track = project.timeline.tracks.find(item => item.id === 'track-audio-main');
+    return { clips: track.clips.map(clip => ({ id: clip.id, start: clip.start, sourceStart: clip.sourceStart, sourceEnd: clip.sourceEnd })) };
+  });
+  assert.equal(restoredTimeline.clips.length, 2, 'split clip structure must survive save and reopen');
+  assert.deepEqual(restoredTimeline.clips, expectedTimeline, 'all clip identities, positions, and source ranges must survive save and reopen');
   assert.deepEqual(errors,[]);
   await context.close();
 });

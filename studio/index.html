@@ -1,7 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17231f"><meta name="description" content="A lightweight scene and motion workspace by Nexa Lumina Alliance."><title>Nexa Lumina Studio</title><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#101713;color:#f1f2ed;--p:#192720;--l:#34483b;--g:#d9bf7f;--m:#aab7ad}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#294033,transparent 45%),#101713}.bar{height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--l)}.brand{display:flex;gap:10px;align-items:center}.mark{border:1px solid var(--g);border-radius:10px;color:var(--g);font:24px Georgia;width:34px;height:34px;display:grid;place-items:center}.brand b,.brand small{display:block;letter-spacing:.12em}.brand b{font-size:10px}.brand small{font-size:8px;color:var(--m)}.status{font-size:10px;color:var(--m)}main{max-width:1200px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}.head{display:flex;justify-content:space-between;align-items:center}.eyebrow{font-size:9px;letter-spacing:.17em;color:var(--g);font-weight:800;margin:0 0 6px}.head h1{font:500 30px Georgia;margin:0 0 15px}.pill{font-size:9px;color:var(--m);border:1px solid var(--l);padding:6px 9px;border-radius:20px}.stage{position:relative;border:1px solid var(--l);border-radius:12px;overflow:hidden;background:#0b100d}.stage canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#e8e1d1;touch-action:none}.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:5px;color:#526356;pointer-events:none}.empty strong{font:20px Georgia}.empty small{font-size:11px}.transport{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0}.btn{border:1px solid var(--l);border-radius:8px;background:#203128;color:#f1f2ed;padding:10px 12px;font-size:11px;font-weight:650;cursor:pointer}.btn:disabled{opacity:.4}.primary{background:var(--g);border-color:var(--g);color:#172018}.time{font-size:10px;color:var(--m);white-space:nowrap}.transport input{flex:1;min-width:90px;accent-color:var(--g)}.note,.help{font-size:10px;color:var(--m);line-height:1.5}.panel{background:#17231f;border:1px solid var(--l);border-radius:12px;overflow:hidden;align-self:start}.sect{padding:15px;border-bottom:1px solid var(--l)}.sect:last-child{border:0}.sect h2{font:17px Georgia;margin:0 0 12px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tool{background:#213329;border:1px solid #3b5445;border-radius:9px;color:white;text-align:left;padding:11px;cursor:pointer}.tool span{display:block;color:var(--g);font-size:20px}.tool b,.tool small{display:block}.tool b{font-size:11px}.tool small{font-size:9px;color:var(--m)}.layers{display:grid;gap:5px}.layer{display:block;text-align:left;background:#203027;color:white;border:1px solid transparent;border-radius:7px;padding:9px;font-size:11px;overflow:hidden;text-overflow:ellipsis}.layer.sel{border-color:var(--g)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fields label{font-size:9px;color:var(--m);display:grid;gap:4px}.fields input{width:100%;min-width:0;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:7px;font-size:12px}.wide{grid-column:1/-1}.stack{display:grid;gap:7px}.stack .btn{width:100%}footer{max-width:1200px;margin:auto;padding:0 20px 20px;color:#78877c;font-size:9px;display:flex;justify-content:space-between}#toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,15px);opacity:0;background:#e9dfc6;color:#172018;padding:10px 13px;border-radius:8px;font-size:11px;transition:.2s;z-index:5}#toast.show{opacity:1;transform:translate(-50%,0)}@media(max-width:800px){main{grid-template-columns:1fr;padding:12px}.panel{display:grid;grid-template-columns:1fr 1fr}.sect:nth-child(2n){border-right:0}.sect:nth-child(n+3){border-top:1px solid var(--l)}.head h1{font-size:25px}}@media(max-width:520px){.panel{display:block}.sect{border-right:0!important}.head h1{font-size:23px}.pill{font-size:8px}footer{padding:0 12px 16px;display:grid;gap:5px}.transport .time{margin-left:auto}}
-.assistant textarea,.assistant select{width:100%;background:#0f1913;border:1px solid var(--l);border-radius:7px;color:#f1f2ed;padding:10px;font:12px system-ui}.assistant textarea{min-height:105px;resize:vertical}.assistant .btn{width:100%;margin-top:8px}.state{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--m);margin:7px 0 12px}.dot{width:7px;height:7px;border-radius:50%;background:#c8a95e;display:inline-block}.assistant .help{margin:8px 0 0}. .media{display:grid;gap:8px;margin-top:12px}.lyric-list{display:grid;gap:7px;margin-top:9px}.lyric-row{display:grid;grid-template-columns:1fr 64px 64px;gap:5px}.lyric-row input{min-width:0;width:100%;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:7px;font-size:11px}.lyric-row button{grid-column:1/-1}.lyric-active{outline:1px solid var(--g)}.timeline-panel{margin:14px 0;padding:15px;background:#17231f;border:1px solid var(--l);border-radius:12px;overflow:hidden}.timeline-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.timeline-head h2{font:17px Georgia;margin:0 0 8px}.timeline-ruler{display:flex;justify-content:space-between;color:var(--m);font:9px ui-monospace,monospace;padding:10px 0 5px 66px}.timeline-lane{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:center;margin:7px 0}.timeline-lane>b{font-size:9px;letter-spacing:.1em;color:var(--m)}.lane-track{position:relative;display:flex;align-items:center;gap:5px;min-width:0;min-height:36px;padding:4px;background:#0f1913;border:1px solid #2c4034;border-radius:6px;overflow:hidden}.lane-empty{font-size:9px;color:#748579;padding:5px}.lane-clip{min-width:0;height:24px;padding:5px 7px;border-radius:4px;background:#345343;border:1px solid #58765f;color:#f1f2ed;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lane-clip.audio-clip{background:#625338;border-color:#9a8150}.lane-clip.text-clip{background:#344b63;border-color:#587797}.timeline-foot{font-size:9px;color:var(--m);margin:9px 0 0}@media(max-width:520px){.timeline-panel{padding:11px}.timeline-head .pill{max-width:110px;overflow:hidden;text-overflow:ellipsis}.timeline-lane{grid-template-columns:48px minmax(0,1fr);gap:5px}}.lane-clip{cursor:pointer;text-align:left;flex:0 0 auto}.lane-clip:focus-visible{outline:2px solid var(--g);outline-offset:2px}.lane-clip:active{filter:brightness(1.2)}.clip-editor{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin-top:12px;padding-top:12px;border-top:1px solid var(--l)}.clip-editor-title{grid-column:1/-1;display:grid;gap:3px}.clip-editor-title b{font-size:11px}.clip-editor label{display:grid;gap:4px;color:var(--m);font-size:9px}.clip-editor input{width:100%;min-width:0;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:8px;font-size:12px}.clip-editor .btn{grid-column:1/-1}@media(max-width:520px){.clip-editor{grid-template-columns:1fr 1fr}}</style></head><body>
+.assistant textarea,.assistant select{width:100%;background:#0f1913;border:1px solid var(--l);border-radius:7px;color:#f1f2ed;padding:10px;font:12px system-ui}.assistant textarea{min-height:105px;resize:vertical}.assistant .btn{width:100%;margin-top:8px}.state{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--m);margin:7px 0 12px}.dot{width:7px;height:7px;border-radius:50%;background:#c8a95e;display:inline-block}.assistant .help{margin:8px 0 0}. .media{display:grid;gap:8px;margin-top:12px}.lyric-list{display:grid;gap:7px;margin-top:9px}.lyric-row{display:grid;grid-template-columns:1fr 64px 64px;gap:5px}.lyric-row input{min-width:0;width:100%;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:7px;font-size:11px}.lyric-row button{grid-column:1/-1}.lyric-active{outline:1px solid var(--g)}.timeline-panel{margin:14px 0;padding:15px;background:#17231f;border:1px solid var(--l);border-radius:12px;overflow:hidden}.timeline-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.timeline-head h2{font:17px Georgia;margin:0 0 8px}.timeline-ruler{display:flex;justify-content:space-between;color:var(--m);font:9px ui-monospace,monospace;padding:10px 0 5px 66px}.timeline-lane{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:center;margin:7px 0}.timeline-lane>b{font-size:9px;letter-spacing:.1em;color:var(--m)}.lane-track{position:relative;display:flex;align-items:center;gap:5px;min-width:0;min-height:36px;padding:4px;background:#0f1913;border:1px solid #2c4034;border-radius:6px;overflow:hidden}.lane-empty{font-size:9px;color:#748579;padding:5px}.lane-clip{min-width:0;height:24px;padding:5px 7px;border-radius:4px;background:#345343;border:1px solid #58765f;color:#f1f2ed;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lane-clip.audio-clip{background:#625338;border-color:#9a8150}.lane-clip.text-clip{background:#344b63;border-color:#587797}.timeline-foot{font-size:9px;color:var(--m);margin:9px 0 0}@media(max-width:520px){.timeline-panel{padding:11px}.timeline-head .pill{max-width:110px;overflow:hidden;text-overflow:ellipsis}.timeline-lane{grid-template-columns:48px minmax(0,1fr);gap:5px}}.lane-clip{cursor:pointer;text-align:left;flex:0 0 auto}.lane-clip:focus-visible{outline:2px solid var(--g);outline-offset:2px}.lane-clip:active{filter:brightness(1.2)}
+.lane-track{display:block;height:46px;min-height:46px;overflow:hidden;touch-action:pan-y}
+.lane-clip{position:absolute;top:5px;height:34px;min-width:0;margin:0!important;padding:7px 13px;border-radius:5px;touch-action:none;user-select:none;cursor:grab;display:block;z-index:1}
+.lane-clip.is-selected{outline:2px solid var(--g);outline-offset:1px;z-index:3}
+.lane-clip.is-dragging{cursor:grabbing;z-index:4;filter:brightness(1.18)}
+.lane-clip-label{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.clip-trim-handle{position:absolute;top:0;bottom:0;width:12px;background:#e4d29b;opacity:.8;cursor:ew-resize;touch-action:none}
+.clip-trim-handle.start{left:0;border-radius:5px 0 0 5px}
+.clip-trim-handle.end{right:0;border-radius:0 5px 5px 0}
+.clip-editor .split-btn{grid-column:1/-1}
+.clip-editor{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin-top:12px;padding-top:12px;border-top:1px solid var(--l)}.clip-editor-title{grid-column:1/-1;display:grid;gap:3px}.clip-editor-title b{font-size:11px}.clip-editor label{display:grid;gap:4px;color:var(--m);font-size:9px}.clip-editor input{width:100%;min-width:0;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:8px;font-size:12px}.clip-editor .btn{grid-column:1/-1}@media(max-width:520px){.clip-editor{grid-template-columns:1fr 1fr}}</style></head><body>
 <header class="bar"><div class="brand"><span class="mark">N</span><div><b>NEXA LUMINA</b><small>STUDIO · EARLY ACCESS</small></div></div><span class="status" id="status">Local workspace</span></header>
 <main><section><div class="head"><div><p class="eyebrow">SCENE WORKSPACE</p><h1>Make a scene move.</h1></div><span class="pill">5-second scene</span></div><div class="stage"><canvas id="c" width="960" height="540"></canvas><div id="empty" class="empty"><strong>Your stage is ready.</strong><small>Add an image or text layer to begin.</small></div></div><div class="transport"><button class="btn primary" id="play">▶ Play</button><button class="btn" id="stop">■ Stop</button><span class="time"><b id="tm">0.0</b> / 5.0 sec</span><input id="scrub" type="range" min="0" max="5" step=".1" value="0" aria-label="Timeline"></div><p class="note">Set a pose at the playhead, move the playhead, then set another. The studio interpolates between poses.</p>
 <section class="timeline-panel" aria-label="Production timeline">
@@ -15,6 +25,7 @@
  <label>Start (seconds)<input id="clipStart" type="number" min="0" max="120" step=".1" value="0" disabled></label>
  <label>Duration (seconds)<input id="clipDuration" type="number" min=".1" max="120" step=".1" value="3" disabled></label>
  <button class="btn primary" id="applyClipEdit" disabled>Apply clip changes</button>
+ <button class="btn split-btn" id="splitSelectedClip" disabled>Split selected clip at midpoint</button>
 </div>
 <p class="timeline-foot" id="timelineAssets">Media is kept on this device. AI assistance is not needed for ordinary editing.</p>
 </section>
@@ -27,7 +38,7 @@
 <section class="sect assistant"><p class="eyebrow">HEKIMA · CREATIVE DESK</p><h2>Think through the scene.</h2><div class="state"><i class="dot"></i><span id="hekimaState">Secure gateway not connected</span></div><label class="help" for="hekimaTask">What should Hekima help with?</label><select id="hekimaTask"><option value="scene_breakdown">Scene breakdown</option><option value="dialogue">Dialogue and narration</option><option value="continuity">Story continuity check</option><option value="visual_brief">Visual brief for the animator</option></select><textarea id="hekimaBrief" placeholder="Describe the scene, characters, intention or problem…"></textarea><label class="help" for="hekimaEndpoint">Cloudflare Worker URL</label><input id="hekimaEndpoint" type="url" inputmode="url" placeholder="https://your-worker.workers.dev" style="width:100%;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:9px;font-size:11px"><button class="btn" id="saveHekimaEndpoint">Save gateway address</button><div id="hekimaTurnstile" style="margin:10px 0;min-height:65px"></div><button class="btn primary" id="prepareHekima">Send to Hekima</button><div class="help" id="hekimaNote">Connect your deployed Hekima gateway. The DeepSeek key must remain a Cloudflare secret.</div><pre id="hekimaResult" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.5;color:#f1f2ed;background:#0f1913;border:1px solid var(--l);border-radius:7px;padding:10px;max-height:260px;overflow:auto"></pre></section>
 <section class="sect"><p class="eyebrow">PROJECT</p><div class="stack"><button class="btn primary" id="save">↓ Save project file</button><button class="btn" id="open">↑ Open project file</button><button class="btn" id="export">● Export video (WebM)</button></div><input id="projectFile" type="file" accept=".json,application/json" hidden><p class="help">Your work stays on this device unless you export a project file. Keep backups of important projects.</p></section></aside></main>
 <footer><span>NEXA LUMINA STUDIO</span><span>Built for small screens · Your work, your files</span></footer><div id="toast" role="status" aria-live="polite"></div>
-<script src="./project-model.js"></script><script src="./project-store.js"></script>
+<script src="./project-model.js"></script><script src="./project-store.js"></script><script src="./timeline-controller.js"></script><script src="./project-timeline-integration.js"></script>
 <script>
 (()=>{const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');let D=5,items=[],pick=null,t=0,run=false,raf=0,last=0,drag=null,toastTimer,lyrics=[],audioData='',audioName='';const id=()=>Math.random().toString(36).slice(2,10),msg=s=>{const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2300)},sel=()=>items.find(a=>a.id===pick),base=()=>[{t:0,x:480,y:270,s:1,r:0,o:1},{t:D,x:480,y:270,s:1,r:0,o:1}];
 function pose(a,z){let k=[...a.k].sort((u,v)=>u.t-v.t);if(z<=k[0].t)return k[0];if(z>=k[k.length-1].t)return k[k.length-1];let i=0;while(i<k.length-1&&z>k[i+1].t)i++;let A=k[i],B=k[i+1],p=(z-A.t)/(B.t-A.t||1),q={t:z};['x','y','s','r','o'].forEach(v=>q[v]=A[v]+(B[v]-A[v])*p);return q}
@@ -68,8 +79,9 @@ function nlaBlobDataUrl(blob){return new Promise((resolve,reject)=>{const reader
 function nlaLegacyLayerWithoutSource(layer,storageKey){const copy={...layer};delete copy.src;delete copy.img;if(storageKey)copy.assetStorageKey=storageKey;return copy}
 async function nlaBuildStoredProject(snapshot){
  const model=window.NLAProjectModel,store=window.NLAProjectStore;
- if(!model||!store)throw new Error('Production project modules did not load.');
- const project=model.adaptV2(snapshot,{title:audioName||'Untitled production'});
+ const integration=window.NLATimelineProjectIntegration;
+ if(!model||!store||!integration||!window.NLATimelineController)throw new Error('Production project modules did not load.');
+ let project=model.adaptV2(snapshot,{title:audioName||'Untitled production'});
  project.id=NLA_CURRENT_PROJECT_ID;
  project.metadata.title=(audioName||'Untitled production').replace(/\\.[^.]+$/,'').slice(0,80)||'Untitled production';
  project.metadata.productionType='podcast';
@@ -97,20 +109,19 @@ async function nlaBuildStoredProject(snapshot){
   }else layerRecords.push(nlaLegacyLayerWithoutSource(layer,null));
  }
  const visualAssets=project.assets.filter(asset=>asset.kind==='image');
- if(visualAssets.length){
-  const videoTrack=model.createTrack('video','Visuals');videoTrack.id='track-video-main';
-  visualAssets.forEach((asset,index)=>videoTrack.clips.push(model.createClip(asset,{start:0,sourceStart:0,sourceEnd:project.timeline.duration||D})));
-  videoTrack.clips.forEach((clip,index)=>{clip.id='clip-video-'+index});
-  project.timeline.tracks.push(videoTrack);
- }
+ if(visualAssets.length)project=integration.addVisualTrack(project,visualAssets.map(asset=>asset.id),project.timeline.duration||D);
  project.extensions.legacyStudioV2={layers:layerRecords,lyrics:Array.isArray(snapshot.lyrics)?snapshot.lyrics:[]};
  const previous=await store.getProject(NLA_CURRENT_PROJECT_ID);
  if(previous?.extensions?.timelineEdits)project.extensions.timelineEdits=previous.extensions.timelineEdits;
+ if(previous?.extensions?.timelineSplits)project.extensions.timelineSplits=previous.extensions.timelineSplits;
+ if(previous?.extensions?.timelineOperations)project.extensions.timelineOperations=previous.extensions.timelineOperations;
  const edits=project.extensions.timelineEdits||{};
- for(const track of project.timeline.tracks)for(const clip of track.clips){const edit=edits[clip.id];if(edit){clip.start=edit.start;clip.sourceEnd=(Number(clip.sourceStart)||0)+edit.duration}}
- for(const segment of project.transcript.segments){const edit=edits[segment.id];if(edit){segment.start=edit.start;segment.end=edit.start+edit.duration}}
+ project=integration.applyStoredSplits(project,project.extensions.timelineSplits||{});
+ project=integration.applyStoredEdits(project,edits);
+ project=integration.applyStoredOperations(project,project.extensions.timelineOperations||[]);
  delete project.extensions.legacyAudioDataUrl;
  project.transcript.segments=(snapshot.lyrics||[]).map((line,index)=>({id:'segment-'+index,text:String(line.text||''),start:Number(line.start)||0,end:Number(line.end)||0}));
+ for(const segment of project.transcript.segments){const edit=edits[segment.id];if(edit){segment.start=edit.start;segment.end=edit.start+edit.duration}}
  project.metadata.updatedAt=new Date().toISOString();
  const check=model.validateProject(project);
  if(!check.valid)throw new Error(check.errors.join(' '));
@@ -129,6 +140,7 @@ function nlaSelectClip(selection){
  const end=!selection?undefined:selection.kind==='segment'?selection.segment.end:selection.clip.start+Math.max(.1,(selection.clip.sourceEnd||0)-(selection.clip.sourceStart||0));
  $('clipSelection').textContent=selection?.label||'No clip selected';
  $('clipStart').disabled=!selection;$('clipDuration').disabled=!selection;$('applyClipEdit').disabled=!selection;
+ $('splitSelectedClip').disabled=!selection||selection.kind!=='clip';
  if(selection){$('clipStart').value=Math.max(0,Number(start)||0).toFixed(1);$('clipDuration').value=Math.max(.1,(Number(end)||3)-(Number(start)||0)).toFixed(1)}
 }
 async function nlaApplyClipEdit(){
@@ -139,16 +151,26 @@ async function nlaApplyClipEdit(){
  if(nlaSelectedClip.kind==='segment'){
   nlaSelectedClip.segment.start=start;nlaSelectedClip.segment.end=start+duration;
  }else{
-  const clip=nlaSelectedClip.clip,sourceLength=Math.max(.1,(Number(clip.sourceEnd)||duration)-(Number(clip.sourceStart)||0));
-  if(duration>sourceLength+.05){msg('This clip cannot be longer than its source media.');return}
-  clip.start=start;clip.sourceEnd=(Number(clip.sourceStart)||0)+duration;
+  try{
+   const track=nlaCurrentProject.timeline.tracks.find(item=>item.clips.some(clip=>clip.id===nlaSelectedClip.clip.id));
+   if(!track)throw new Error('Selected timeline track was not found.');
+   nlaCurrentProject=window.NLATimelineProjectIntegration.applyClipEdit(nlaCurrentProject,track.id,nlaSelectedClip.clip.id,{start,duration});
+   const updated=nlaCurrentProject.timeline.tracks.find(item=>item.id===track.id).clips.find(item=>item.id===nlaSelectedClip.clip.id);
+   nlaSelectedClip={kind:'clip',clip:updated,label:nlaSelectedClip.label};
+  }catch(error){msg(error.message);return}
  }
  nlaCurrentProject.metadata.updatedAt=new Date().toISOString();
  nlaCurrentProject.extensions=nlaCurrentProject.extensions||{};
- nlaCurrentProject.extensions.timelineEdits=nlaCurrentProject.extensions.timelineEdits||{};
- nlaCurrentProject.extensions.timelineEdits[nlaSelectedClip.kind==='segment'?nlaSelectedClip.segment.id:nlaSelectedClip.clip.id]={start,duration};
+ if(nlaSelectedClip.kind==='segment'){
+  nlaCurrentProject.extensions.timelineEdits=nlaCurrentProject.extensions.timelineEdits||{};
+  nlaCurrentProject.extensions.timelineEdits[nlaSelectedClip.segment.id]={start,duration};
+ }else{
+  nlaCurrentProject.extensions.timelineOperations=nlaCurrentProject.extensions.timelineOperations||[];
+  const track=nlaCurrentProject.timeline.tracks.find(item=>item.clips.some(clip=>clip.id===nlaSelectedClip.clip.id));
+  nlaCurrentProject.extensions.timelineOperations.push({type:'edit',trackId:track.id,clipId:nlaSelectedClip.clip.id,start,duration});
+ }
  try{
-  await window.NLAProjectStore.saveProject(nlaCurrentProject);
+  await nlaQueueProjectSave(nlaCurrentProject);
   const selection=nlaSelectedClip;
   nlaRenderTimeline(nlaCurrentProject);
   nlaSelectClip(selection);
@@ -156,6 +178,52 @@ async function nlaApplyClipEdit(){
  }catch(err){console.warn('Clip edit save failed',err);msg('Could not save this clip change.')}
 }
 $('applyClipEdit').addEventListener('click',nlaApplyClipEdit);
+function nlaQueueProjectSave(project){
+ nlaStoreQueue=nlaStoreQueue.catch(()=>{}).then(()=>window.NLAProjectStore.saveProject(project));
+ return nlaStoreQueue;
+}
+async function nlaPersistTimelineChange(project,selection,message,operation){
+ project.metadata.updatedAt=new Date().toISOString();
+ project.extensions=project.extensions||{};
+ project.extensions.timelineOperations=project.extensions.timelineOperations||[];
+ if(operation)project.extensions.timelineOperations.push(operation);
+ const id=selection.kind==='segment'?selection.segment.id:selection.clip.id;
+ try{
+  await nlaQueueProjectSave(project);
+  nlaCurrentProject=project;
+  nlaRenderTimeline(project);
+  const restored=selection.kind==='segment'
+   ? project.transcript.segments.find(item=>item.id===id)
+   : project.timeline.tracks.flatMap(track=>track.clips.map(clip=>({track,clip}))).find(item=>item.clip.id===id)?.clip;
+  if(restored)nlaSelectClip(selection.kind==='segment'?{kind:'segment',segment:restored,label:selection.label}:{kind:'clip',clip:restored,label:selection.label});
+  msg(message||'Timeline change saved on this device.');
+  const badge=$('status');if(badge)badge.textContent='Production saved on this device';
+ }catch(error){console.warn('Timeline edit save failed',error);msg('Could not save this timeline change.')}
+}
+async function nlaSplitSelectedClip(){
+ if(!nlaCurrentProject||!nlaSelectedClip||nlaSelectedClip.kind!=='clip')return;
+ const selected=nlaSelectedClip,clip=selected.clip;
+ const track=nlaCurrentProject.timeline.tracks.find(item=>item.clips.some(entry=>entry.id===clip.id));
+ if(!track)return;
+ const duration=window.NLATimelineController.getClipDuration(clip),splitAt=clip.start+duration/2;
+ const rootId=clip.id.replace(/-split-\d+$/,'');
+ nlaCurrentProject.extensions=nlaCurrentProject.extensions||{};
+ nlaCurrentProject.extensions.timelineOperations=nlaCurrentProject.extensions.timelineOperations||[];
+ const priorSplits=nlaCurrentProject.extensions.timelineOperations.filter(item=>item.type==='split'&&item.secondClipId?.startsWith(rootId+'-split-')).length;
+ const secondId=rootId+'-split-'+(priorSplits+1);
+ try{
+  const result=window.NLATimelineController.splitClip(nlaCurrentProject,track.id,clip.id,splitAt,secondId);
+  result.project.extensions=nlaCurrentProject.extensions;
+  result.project.extensions.timelineOperations.push({type:'split',trackId:track.id,clipId:clip.id,time:splitAt,secondClipId:secondId});
+  const second=result.project.timeline.tracks.find(item=>item.id===track.id).clips.find(item=>item.id===secondId);
+  await nlaQueueProjectSave(result.project);
+  nlaCurrentProject=result.project;
+  nlaRenderTimeline(result.project);
+  nlaSelectClip({kind:'clip',clip:second,label:selected.label});
+  msg('Clip split and saved on this device.');
+ }catch(error){msg(error.message)}
+}
+$('splitSelectedClip').addEventListener('click',nlaSplitSelectedClip);
 function nlaRenderTimeline(project){
  const selectedId=nlaSelectedClip?(nlaSelectedClip.kind==='segment'?nlaSelectedClip.segment.id:nlaSelectedClip.clip.id):null;
  nlaCurrentProject=project||null;
@@ -166,25 +234,87 @@ function nlaRenderTimeline(project){
  $('timelineEnd').textContent='00:'+String(Math.floor(duration)).padStart(2,'0');
  const lanes={video:$('videoLane'),text:$('textLane'),audio:$('audioLane')};
  Object.values(lanes).forEach(el=>el.innerHTML='');
- const add=(lane,label,start,end,kind,onSelect)=>{
-  const el=document.createElement('button');el.type='button';el.className='lane-clip '+kind;
-  const left=Math.max(0,Math.min(100,(start/duration)*100));
-  const width=Math.max(8,Math.min(100-left,((Math.max(end,start+.2)-start)/duration)*100));
-  el.style.marginLeft=lane.children.length? '0':left+'%';el.style.width=width+'%';el.textContent=label;el.title=label+' · '+start.toFixed(1)+'s';el.setAttribute('aria-label',label+' at '+start.toFixed(1)+' seconds');
-  el.addEventListener('click',()=>onSelect?.());lane.append(el);
- };
  const tracks=project?.timeline?.tracks||[];
- for(const track of tracks)for(const clip of track.clips||[]){
-  const asset=(project.assets||[]).find(a=>a.id===clip.assetId);if(!asset)continue;
-  const start=Number(clip.start)||0,end=start+Math.max(.2,(clip.sourceEnd||duration)-(clip.sourceStart||0));
-  add(lanes[track.kind],asset.name||track.name,start,end,track.kind==='audio'?'audio-clip':'',()=>{
-   nlaSelectClip({kind:'clip',clip,label:asset.name||track.name});
-   at(start);
+ const addClip=(lane,label,track,clip,kind)=>{
+  const start=Number(clip.start)||0,clipDuration=window.NLATimelineController.getClipDuration(clip);
+  const end=start+clipDuration;
+  const el=document.createElement('div');
+  el.className='lane-clip '+kind+(clip.id===selectedId?' is-selected':'');
+  el.tabIndex=0;el.setAttribute('role','button');
+  el.setAttribute('aria-label',label+' from '+start.toFixed(1)+' to '+end.toFixed(1)+' seconds. Drag to move; use edge handles to trim.');
+  el.title=label+' · '+start.toFixed(1)+'s – '+end.toFixed(1)+'s';
+  el.style.left=Math.max(0,Math.min(100,start/duration*100))+'%';
+  el.style.width=Math.max(1.5,Math.min(100-start/duration*100,clipDuration/duration*100))+'%';
+  const text=document.createElement('span');text.className='lane-clip-label';text.textContent=label;el.append(text);
+  const left=document.createElement('span');left.className='clip-trim-handle start';left.dataset.edge='start';left.setAttribute('aria-hidden','true');
+  const right=document.createElement('span');right.className='clip-trim-handle end';right.dataset.edge='end';right.setAttribute('aria-hidden','true');
+  el.append(left,right);
+  let drag=null,suppressClick=false;
+  const asset=project.assets.find(item=>item.id===clip.assetId);
+  const select=()=>{
+   nlaSelectClip({kind:'clip',clip,label});at(start);
    if(track.kind==='audio'&&$('audio').src){try{$('audio').currentTime=Math.max(0,clip.sourceStart||0)}catch{}}
-   if(track.kind==='video'&&asset.id.startsWith('asset-')){const layerId=asset.id.slice(6);if(items.some(item=>item.id===layerId))choose(layerId)}
+   if(track.kind==='video'&&asset?.id.startsWith('asset-')){const layerId=asset.id.slice(6);if(items.some(item=>item.id===layerId))choose(layerId)}
+  };
+  el.addEventListener('click',event=>{if(suppressClick){suppressClick=false;event.preventDefault();return}select()});
+  el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select()}});
+  el.addEventListener('pointerdown',event=>{
+   if(event.button!==0)return;
+   const edge=event.target.closest('.clip-trim-handle')?.dataset.edge||'move';
+   drag={pointerId:event.pointerId,edge,x:event.clientX,laneWidth:Math.max(1,lane.getBoundingClientRect().width),start,sourceStart:clip.sourceStart,sourceEnd:clip.sourceEnd,previewStart:start,previewSourceStart:clip.sourceStart,previewSourceEnd:clip.sourceEnd,moved:false};
+   el.setPointerCapture(event.pointerId);el.classList.add('is-dragging');event.preventDefault();
   });
+  el.addEventListener('pointermove',event=>{
+   if(!drag||event.pointerId!==drag.pointerId)return;
+   const delta=Math.round(((event.clientX-drag.x)/drag.laneWidth*duration)*10)/10;
+   if(Math.abs(delta)<.05)return;
+   drag.moved=true;
+   if(drag.edge==='move'){
+    drag.previewStart=Math.max(0,Math.min(duration-clipDuration,start+delta));
+   }else if(drag.edge==='start'){
+    const nextStart=Math.max(Math.max(0,start-clip.sourceStart),Math.min(start+clipDuration-.1,start+delta));
+    drag.previewStart=nextStart;drag.previewSourceStart=clip.sourceStart+(nextStart-start);
+   }else{
+    const asset=project.assets.find(item=>item.id===clip.assetId);
+    const cap=Number.isFinite(asset?.duration)?asset.duration:clip.sourceStart+(duration-start);
+    drag.previewSourceEnd=Math.max(clip.sourceStart+.1,Math.min(cap,clip.sourceEnd+delta,clip.sourceStart+duration-start));
+   }
+   el.style.left=(drag.previewStart/duration*100)+'%';
+   const previewDuration=drag.previewSourceEnd-drag.previewSourceStart;
+   el.style.width=Math.max(1.5,previewDuration/duration*100)+'%';
+  });
+  const finish=async event=>{
+   if(!drag||event.pointerId!==drag.pointerId)return;
+   const current=drag;drag=null;el.classList.remove('is-dragging');
+   if(event.type==='pointercancel'){nlaRenderTimeline(nlaCurrentProject);return}
+   if(!current.moved)return;
+   suppressClick=true;setTimeout(()=>{suppressClick=false},0);
+   try{
+    let next;
+    if(current.edge==='move')next=window.NLATimelineController.moveClip(nlaCurrentProject,track.id,clip.id,current.previewStart);
+    else next=window.NLATimelineController.trimClip(nlaCurrentProject,track.id,clip.id,{start:current.previewStart,sourceStart:current.previewSourceStart,sourceEnd:current.previewSourceEnd});
+    const updated=next.timeline.tracks.find(item=>item.id===track.id).clips.find(item=>item.id===clip.id);
+    const operation=current.edge==='move'
+     ? {type:'move',trackId:track.id,clipId:clip.id,start:current.previewStart}
+     : {type:'trim',trackId:track.id,clipId:clip.id,start:current.previewStart,sourceStart:current.previewSourceStart,sourceEnd:current.previewSourceEnd};
+    await nlaPersistTimelineChange(next,{kind:'clip',clip:updated,label},'Timeline clip '+(current.edge==='move'?'moved':'trimmed')+' and saved.',operation);
+   }catch(error){nlaRenderTimeline(nlaCurrentProject);msg(error.message)}
+  };
+  el.addEventListener('pointerup',finish);el.addEventListener('pointercancel',finish);
+  lane.append(el);
+ };
+ for(const track of tracks)for(const clip of track.clips||[]){
+  const asset=(project.assets||[]).find(item=>item.id===clip.assetId);if(!asset)continue;
+  addClip(lanes[track.kind],asset.name||track.name,track,clip,track.kind==='audio'?'audio-clip':'');
  }
- for(const seg of project?.transcript?.segments||[])add(lanes.text,String(seg.text||'Text').slice(0,38),Number(seg.start)||0,Number(seg.end)||((Number(seg.start)||0)+2),'text-clip',()=>{nlaSelectClip({kind:'segment',segment:seg,label:String(seg.text||'Text').slice(0,38)});at(Number(seg.start)||0)});
+ for(const seg of project?.transcript?.segments||[]){
+  const lane=lanes.text,start=Number(seg.start)||0,end=Number(seg.end)||start+2;
+  const el=document.createElement('button');el.type='button';el.className='lane-clip text-clip'+(seg.id===selectedId?' is-selected':'');
+  el.style.left=Math.max(0,Math.min(100,start/duration*100))+'%';el.style.width=Math.max(1.5,Math.min(100-start/duration*100,(end-start)/duration*100))+'%';
+  el.textContent=String(seg.text||'Text').slice(0,38);el.setAttribute('aria-label','Text '+el.textContent+' at '+start.toFixed(1)+' seconds');
+  el.addEventListener('click',()=>{nlaSelectClip({kind:'segment',segment:seg,label:String(seg.text||'Text').slice(0,38)});at(start)});
+  lane.append(el);
+ }
  for(const [kind,lane] of Object.entries(lanes))if(!lane.children.length){const empty=document.createElement('span');empty.className='lane-empty';empty.textContent=kind==='video'?'No video clips yet':kind==='text'?'No text clips yet':'No audio clips yet';lane.append(empty)}
  if(selectedId&&project){
   const segment=project.transcript?.segments?.find(item=>item.id===selectedId);
@@ -194,7 +324,7 @@ function nlaRenderTimeline(project){
   else if(clipMatch)nlaSelectClip(clipMatch);
   else nlaSelectClip(null);
  }else if(!project)nlaSelectClip(null);
-  $('timelineAssets').textContent=(project?.assets?.length||0)+' media asset(s) · '+(tracks.length)+' track(s) · local editing uses no AI credits.';
+ $('timelineAssets').textContent=(project?.assets?.length||0)+' media asset(s) · '+tracks.length+' track(s) · drag clips to move; drag edges to trim.';
 }
 async function nlaSaveLocal(){
  if(nlaRecoveryPending||nlaRestoring||!window.NLAProjectStore)return;

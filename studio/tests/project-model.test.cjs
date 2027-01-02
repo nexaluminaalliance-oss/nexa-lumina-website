@@ -92,12 +92,13 @@ test('renders visible video, text and audio timeline lanes from the stored proje
 test('timeline clips are keyboard-accessible controls with seek and selection actions', () => {
   const fs = require('node:fs');
   const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(html, /document\.createElement\('button'\)/);
+  assert.match(html, /el\.setAttribute\('role','button'\)/);
   assert.match(html, /setAttribute\('aria-label'/);
-  assert.match(html, /addEventListener\('click',\(\)=>onSelect\?\.\(\)\)/);
+  assert.match(html, /addEventListener\('click',event=>\{if\(suppressClick\)/);
+  assert.match(html, /addEventListener\('keydown',event=>\{if\(event\.key==='Enter'/);
   assert.match(html, /if\(track\.kind==='audio'/);
   assert.match(html, /if\(track\.kind==='video'/);
-  assert.match(html, /'text-clip',\(\)=>\{nlaSelectClip/);
+  assert.match(html, /className='lane-clip text-clip'/);
 });
 
 test('timeline clip editor validates, applies and persists timing edits', () => {
@@ -114,13 +115,17 @@ test('timeline clip editor validates, applies and persists timing edits', () => 
   assert.match(html, /segment\.id='segment-'\+index/);
 });
 
-test('image media is represented as a selectable video-lane clip', () => {
+test('image media is represented through the timeline controller as selectable video-lane clips', () => {
   const fs = require('node:fs');
-  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const integration = fs.readFileSync(path.join(__dirname, '..', 'project-timeline-integration.js'), 'utf8');
   assert.match(html, /const visualAssets=project\.assets\.filter\(asset=>asset\.kind==='image'\)/);
-  assert.match(html, /model\.createTrack\('video','Visuals'\)/);
-  assert.match(html, /clip\.id='clip-video-'/);
-  assert.match(html, /This clip cannot be longer than its source media/);
+  assert.match(html, /integration\.addVisualTrack\(project,visualAssets\.map\(asset=>asset\.id\)/);
+  assert.match(integration, /timeline\.addTrack\(project, 'video', 'Visuals'\)/);
+  assert.match(integration, /timeline\.addClip\(next, track\.id, assetId/);
+  assert.match(integration, /id: 'clip-video-' \+ index/);
+  assert.match(html, /NLATimelineProjectIntegration\.applyClipEdit/);
 });
 
 test('timeline selection survives autosave refresh using stable clip identity', () => {
