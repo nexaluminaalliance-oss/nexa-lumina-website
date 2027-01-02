@@ -170,7 +170,7 @@ async function nlaApplyClipEdit(){
   nlaCurrentProject.extensions.timelineOperations.push({type:'edit',trackId:track.id,clipId:nlaSelectedClip.clip.id,start,duration});
  }
  try{
-  await window.NLAProjectStore.saveProject(nlaCurrentProject);
+  await nlaQueueProjectSave(nlaCurrentProject);
   const selection=nlaSelectedClip;
   nlaRenderTimeline(nlaCurrentProject);
   nlaSelectClip(selection);
@@ -178,6 +178,10 @@ async function nlaApplyClipEdit(){
  }catch(err){console.warn('Clip edit save failed',err);msg('Could not save this clip change.')}
 }
 $('applyClipEdit').addEventListener('click',nlaApplyClipEdit);
+function nlaQueueProjectSave(project){
+ nlaStoreQueue=nlaStoreQueue.catch(()=>{}).then(()=>window.NLAProjectStore.saveProject(project));
+ return nlaStoreQueue;
+}
 async function nlaPersistTimelineChange(project,selection,message,operation){
  project.metadata.updatedAt=new Date().toISOString();
  project.extensions=project.extensions||{};
@@ -185,7 +189,7 @@ async function nlaPersistTimelineChange(project,selection,message,operation){
  if(operation)project.extensions.timelineOperations.push(operation);
  const id=selection.kind==='segment'?selection.segment.id:selection.clip.id;
  try{
-  await window.NLAProjectStore.saveProject(project);
+  await nlaQueueProjectSave(project);
   nlaCurrentProject=project;
   nlaRenderTimeline(project);
   const restored=selection.kind==='segment'
@@ -212,7 +216,7 @@ async function nlaSplitSelectedClip(){
   result.project.extensions=nlaCurrentProject.extensions;
   result.project.extensions.timelineOperations.push({type:'split',trackId:track.id,clipId:clip.id,time:splitAt,secondClipId:secondId});
   const second=result.project.timeline.tracks.find(item=>item.id===track.id).clips.find(item=>item.id===secondId);
-  await window.NLAProjectStore.saveProject(result.project);
+  await nlaQueueProjectSave(result.project);
   nlaCurrentProject=result.project;
   nlaRenderTimeline(result.project);
   nlaSelectClip({kind:'clip',clip:second,label:selected.label});
