@@ -116,7 +116,7 @@
  }
  nav.addEventListener('click',event=>{
   const button=event.target.closest('[data-workspace-tab]');
-  if(button)activate(button.dataset.workspaceTab);
+  if(button){activate(button.dataset.workspaceTab);dock.scrollIntoView({behavior:'smooth',block:'start'});}
  });
  let initial='edit';
  try{const saved=localStorage.getItem('nla-active-workspace');if(tabs.some(tab=>tab[0]===saved))initial=saved}catch{}
