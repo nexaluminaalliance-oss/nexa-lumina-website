@@ -286,4 +286,4 @@ nlaRenderTimeline(null);
 window.addEventListener('pagehide',()=>{if(!nlaRestoring){try{localStorage.setItem('nla-studio-last-project',JSON.stringify(data()))}catch{}}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').then(()=>$('status').textContent='Installable workspace').catch(()=>{});at(0);list();renderLyrics();nlaRestoreLocal();
 })();
-</script><script src="./transcriber.js" defer></script></body></html>
+</script><script src="./workspace-shell.js" defer></script><script src="./transcriber.js" defer></script></body></html>
