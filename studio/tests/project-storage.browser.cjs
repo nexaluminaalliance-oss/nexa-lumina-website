@@ -131,8 +131,13 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
     const project = await window.NLAProjectStore.getProject('studio-current-project');
     const clips = project?.timeline?.tracks?.find(item => item.id === 'track-audio-main')?.clips || [];
     const clip = clips.find(item => item.id === 'clip-audio-main-split-1');
-    return !!clip && Math.abs(clip.start - 0.8) < 0.001 && Math.abs(clip.sourceEnd - 0.6) < 0.001;
+    return !!clip && Math.abs(clip.start - 0.8) < 0.001 && Math.abs((clip.sourceEnd - clip.sourceStart) - 0.2) < 0.001;
   }, null, { timeout: 10000 });
+  const expectedTimeline = await page.evaluate(async () => {
+    const project = await NLAProjectStore.getProject('studio-current-project');
+    const track = project.timeline.tracks.find(item => item.id === 'track-audio-main');
+    return track.clips.map(clip => ({ id: clip.id, start: clip.start, sourceStart: clip.sourceStart, sourceEnd: clip.sourceEnd }));
+  });
   await page.reload();
   await page.waitForTimeout(1500);
   const restoreState=await page.evaluate(()=>({status:document.querySelector('#status').textContent,audioInfo:document.querySelector('#audioInfo').textContent,toast:document.querySelector('#toast')?.textContent||'',layers:document.querySelectorAll('#layers .layer').length}));
@@ -147,9 +152,7 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
     return { clips: track.clips.map(clip => ({ id: clip.id, start: clip.start, sourceStart: clip.sourceStart, sourceEnd: clip.sourceEnd })) };
   });
   assert.equal(restoredTimeline.clips.length, 2, 'split clip structure must survive save and reopen');
-  const restoredSplit = restoredTimeline.clips.find(clip => clip.id === 'clip-audio-main-split-1');
-  assert.ok(Math.abs(restoredSplit.start - 0.8) < 0.001, 'edited split clip start must survive save and reopen');
-  assert.ok(Math.abs(restoredSplit.sourceEnd - 0.6) < 0.001, 'edited split clip duration must survive save and reopen: '+JSON.stringify(restoredTimeline));
+  assert.deepEqual(restoredTimeline.clips, expectedTimeline, 'all clip identities, positions, and source ranges must survive save and reopen');
   assert.deepEqual(errors,[]);
   await context.close();
 });
