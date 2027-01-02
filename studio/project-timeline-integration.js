@@ -52,6 +52,32 @@
     return next;
   }
 
+  function applyStoredOperations(project, operations) {
+    const timeline = requireDependencies();
+    let next = project;
+    for (const operation of operations || []) {
+      if (operation.type === 'move') {
+        next = timeline.moveClip(next, operation.trackId, operation.clipId, operation.start);
+      } else if (operation.type === 'trim') {
+        next = timeline.trimClip(next, operation.trackId, operation.clipId, {
+          start: operation.start,
+          sourceStart: operation.sourceStart,
+          sourceEnd: operation.sourceEnd
+        });
+      } else if (operation.type === 'edit') {
+        next = applyClipEdit(next, operation.trackId, operation.clipId, {
+          start: operation.start,
+          duration: operation.duration
+        });
+      } else if (operation.type === 'split') {
+        next = timeline.splitClip(next, operation.trackId, operation.clipId, operation.time, operation.secondClipId).project;
+      } else {
+        throw new Error('Unsupported stored timeline operation: ' + operation.type);
+      }
+    }
+    return next;
+  }
+
   function applyStoredSplits(project, splits) {
     const timeline = requireDependencies();
     let next = project;
@@ -86,5 +112,5 @@
     return next;
   }
 
-  return { addVisualTrack, applyClipEdit, applyStoredSplits, applyStoredEdits };
+  return { addVisualTrack, applyClipEdit, applyStoredOperations, applyStoredSplits, applyStoredEdits };
 });
