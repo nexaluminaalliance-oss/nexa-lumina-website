@@ -100,6 +100,64 @@
  if(layerList)new MutationObserver(refreshLibrary).observe(layerList,{childList:true,subtree:true,characterData:true});
  refreshLibrary();
 
+ const projectCard=document.createElement('section');
+ projectCard.className='sect workspace-card project-library-card';
+ projectCard.innerHTML='<p class="eyebrow">PROJECT LIBRARY</p><h2>Manage productions</h2><p class="help">Create separate projects for podcasts, music, stories and other work. Each production keeps its own project record and media.</p><div class="project-library-form"><label>Production title<input id="libraryProjectTitle" maxlength="80" placeholder="e.g. Divine Camouflage"></label><label>Production type<select id="libraryProjectType"><option value="podcast">Podcast</option><option value="music">Music / lyrics video</option><option value="story">Story</option><option value="education">Education</option><option value="business">Business media</option><option value="general">General</option></select></label><button class="btn primary" id="createProductionProject">＋ Create new production</button></div><div class="project-library-divider"></div><label class="project-library-open-label" for="libraryProjectSelect">Saved productions</label><select id="libraryProjectSelect" class="project-library-select"><option value="">Loading productions…</option></select><div class="project-library-actions"><button class="btn" id="openProductionProject">Open selected</button><button class="btn" id="saveProductionDetails">Save details</button><button class="btn" id="refreshProductionProjects">Refresh list</button></div><p class="help" id="projectLibraryStatus" role="status">Projects are stored locally on this device.</p>';
+ viewFor('project').prepend(projectCard);
+ const projectTitleInput=projectCard.querySelector('#libraryProjectTitle');
+ const projectTypeInput=projectCard.querySelector('#libraryProjectType');
+ const projectSelect=projectCard.querySelector('#libraryProjectSelect');
+ const projectStatus=projectCard.querySelector('#projectLibraryStatus');
+ async function refreshProjects(){
+  const api=window.NLAStudioProjectAPI;
+  if(!api)return;
+  try{
+   const current=api.getCurrent();
+   const projects=await api.listProjects();
+   projects.sort((a,b)=>String(b.metadata?.updatedAt||'').localeCompare(String(a.metadata?.updatedAt||'')));
+   projectSelect.innerHTML='';
+   if(!projects.length){const option=document.createElement('option');option.value='';option.textContent='No saved productions yet';projectSelect.append(option)}
+   projects.forEach(project=>{
+    const option=document.createElement('option');
+    option.value=project.id;
+    option.textContent=(project.metadata?.title||'Untitled production')+' · '+(project.metadata?.productionType||'general');
+    projectSelect.append(option);
+   });
+   if(current){
+    projectSelect.value=api.getCurrentId();
+    projectTitleInput.value=current.metadata?.title||'Untitled production';
+    projectTypeInput.value=current.metadata?.productionType||'general';
+   }
+   projectStatus.textContent=projects.length+' saved production'+(projects.length===1?'':'s')+' on this device.';
+  }catch(error){projectStatus.textContent='Could not read the local project library: '+error.message}
+ }
+ projectCard.querySelector('#createProductionProject').addEventListener('click',async()=>{
+  try{
+   const project=await window.NLAStudioProjectAPI.createProject(projectTitleInput.value,projectTypeInput.value);
+   await refreshProjects();
+   projectSelect.value=project.id;
+   projectStatus.textContent='Created “'+project.metadata.title+'”.';
+  }catch(error){projectStatus.textContent=error.message}
+ });
+ projectCard.querySelector('#openProductionProject').addEventListener('click',async()=>{
+  try{
+   const project=await window.NLAStudioProjectAPI.openProject(projectSelect.value);
+   if(project){projectTitleInput.value=project.metadata.title||'';projectTypeInput.value=project.metadata.productionType||'general'}
+   await refreshProjects();
+   projectSelect.value=window.NLAStudioProjectAPI.getCurrentId();
+   projectStatus.textContent='Opened “'+(project?.metadata?.title||'production')+'”.';
+  }catch(error){projectStatus.textContent='Could not open production: '+error.message}
+ });
+ projectCard.querySelector('#saveProductionDetails').addEventListener('click',async()=>{
+  try{
+   await window.NLAStudioProjectAPI.updateCurrent(projectTitleInput.value,projectTypeInput.value);
+   await refreshProjects();
+   projectStatus.textContent='Production details saved.';
+  }catch(error){projectStatus.textContent=error.message}
+ });
+ projectCard.querySelector('#refreshProductionProjects').addEventListener('click',refreshProjects);
+ window.addEventListener('nla-project-library-change',refreshProjects);
+ refreshProjects();
  function activate(key){
   const details=descriptions[key]||descriptions.edit;
   nav.querySelectorAll('[data-workspace-tab]').forEach(button=>{
@@ -124,6 +182,16 @@
 
  const style=document.createElement('style');
  style.textContent=`
+ .project-library-card{grid-column:1/-1}
+ .project-library-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:end}
+ .project-library-form label,.project-library-open-label{display:grid;gap:5px;color:var(--m);font-size:9px}
+ .project-library-form input,.project-library-form select,.project-library-select{width:100%;min-width:0;background:#0f1913;border:1px solid var(--l);border-radius:7px;color:#f1f2ed;padding:10px;font:12px system-ui}
+ .project-library-form #createProductionProject{grid-column:1/-1}
+ .project-library-divider{height:1px;background:var(--l);margin:16px 0}
+ .project-library-select{margin-top:7px}
+ .project-library-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+ .project-library-actions .btn{flex:1 1 120px}
+ @media(max-width:520px){.project-library-form{grid-template-columns:1fr}.project-library-form #createProductionProject{grid-column:auto}.project-library-actions .btn{flex:1 1 100%}}
  .workspace-nav{max-width:1200px;margin:0 auto;padding:14px 20px 0}
  .workspace-nav-label{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 9px;color:var(--g);font-size:9px;font-weight:800;letter-spacing:.18em}
  .workspace-nav-label small{font-size:9px;letter-spacing:0;color:var(--m);font-weight:500}
