@@ -44,6 +44,17 @@ test('applies persisted clip timing edits through the timeline controller', () =
   assert.equal(model.validateProject(next).valid, true);
 });
 
+test('allows a shortened clip to move near the project end', () => {
+  const project = fixture();
+  const next = integration.applyClipEdit(project, 'track-audio-main', 'clip-audio-main', {
+    start: 25, duration: 4
+  });
+  const clip = next.timeline.tracks[0].clips[0];
+  assert.equal(clip.start, 25);
+  assert.equal(clip.sourceEnd, 4);
+  assert.equal(model.validateProject(next).valid, true);
+});
+
 test('rejects edits outside project and source boundaries', () => {
   const project = fixture();
   assert.throws(() => integration.applyClipEdit(project, 'track-audio-main', 'clip-audio-main', {
