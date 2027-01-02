@@ -105,7 +105,10 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   await page.locator('#libraryProjectTitle').fill('Second production');
   await page.locator('#libraryProjectType').selectOption('music');
   await page.locator('#createProductionProject').click();
-  await page.waitForFunction(async () => (await NLAProjectStore.listProjects()).length === 2);
+  await page.waitForFunction(async () => {
+    const id = window.NLAStudioProjectAPI.getCurrentId();
+    return id !== 'studio-current-project' && !!await NLAProjectStore.getProject(id);
+  }, null, { timeout: 10000 });
   const libraryState = await page.evaluate(async () => {
     const projects = await NLAProjectStore.listProjects();
     return {
