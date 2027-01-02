@@ -44,13 +44,11 @@
     if (!Number.isFinite(duration) || duration <= 0) {
       throw new Error('Clip duration must be a positive number.');
     }
-    let next = timeline.moveClip(project, trackId, clipId, start);
-    const current = next.timeline.tracks.find(item => item.id === trackId).clips.find(item => item.id === clipId);
-    next = timeline.trimClip(next, trackId, clipId, {
-      start,
-      sourceStart: current.sourceStart,
-      sourceEnd: current.sourceStart + duration
+    let next = timeline.trimClip(project, trackId, clipId, {
+      sourceStart: clip.sourceStart,
+      sourceEnd: clip.sourceStart + duration
     });
+    next = timeline.moveClip(next, trackId, clipId, start);
     return next;
   }
 
