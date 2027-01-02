@@ -114,9 +114,11 @@ async function nlaBuildStoredProject(snapshot){
  const previous=await store.getProject(NLA_CURRENT_PROJECT_ID);
  if(previous?.extensions?.timelineEdits)project.extensions.timelineEdits=previous.extensions.timelineEdits;
  if(previous?.extensions?.timelineSplits)project.extensions.timelineSplits=previous.extensions.timelineSplits;
+ if(previous?.extensions?.timelineOperations)project.extensions.timelineOperations=previous.extensions.timelineOperations;
  const edits=project.extensions.timelineEdits||{};
  project=integration.applyStoredSplits(project,project.extensions.timelineSplits||{});
  project=integration.applyStoredEdits(project,edits);
+ project=integration.applyStoredOperations(project,project.extensions.timelineOperations||[]);
  delete project.extensions.legacyAudioDataUrl;
  project.transcript.segments=(snapshot.lyrics||[]).map((line,index)=>({id:'segment-'+index,text:String(line.text||''),start:Number(line.start)||0,end:Number(line.end)||0}));
  for(const segment of project.transcript.segments){const edit=edits[segment.id];if(edit){segment.start=edit.start;segment.end=edit.start+edit.duration}}
@@ -159,8 +161,14 @@ async function nlaApplyClipEdit(){
  }
  nlaCurrentProject.metadata.updatedAt=new Date().toISOString();
  nlaCurrentProject.extensions=nlaCurrentProject.extensions||{};
- nlaCurrentProject.extensions.timelineEdits=nlaCurrentProject.extensions.timelineEdits||{};
- nlaCurrentProject.extensions.timelineEdits[nlaSelectedClip.kind==='segment'?nlaSelectedClip.segment.id:nlaSelectedClip.clip.id]={start,duration};
+ if(nlaSelectedClip.kind==='segment'){
+  nlaCurrentProject.extensions.timelineEdits=nlaCurrentProject.extensions.timelineEdits||{};
+  nlaCurrentProject.extensions.timelineEdits[nlaSelectedClip.segment.id]={start,duration};
+ }else{
+  nlaCurrentProject.extensions.timelineOperations=nlaCurrentProject.extensions.timelineOperations||[];
+  const track=nlaCurrentProject.timeline.tracks.find(item=>item.clips.some(clip=>clip.id===nlaSelectedClip.clip.id));
+  nlaCurrentProject.extensions.timelineOperations.push({type:'edit',trackId:track.id,clipId:nlaSelectedClip.clip.id,start,duration});
+ }
  try{
   await window.NLAProjectStore.saveProject(nlaCurrentProject);
   const selection=nlaSelectedClip;
@@ -170,14 +178,12 @@ async function nlaApplyClipEdit(){
  }catch(err){console.warn('Clip edit save failed',err);msg('Could not save this clip change.')}
 }
 $('applyClipEdit').addEventListener('click',nlaApplyClipEdit);
-async function nlaPersistTimelineChange(project,selection,message){
+async function nlaPersistTimelineChange(project,selection,message,operation){
  project.metadata.updatedAt=new Date().toISOString();
  project.extensions=project.extensions||{};
- project.extensions.timelineEdits=project.extensions.timelineEdits||{};
+ project.extensions.timelineOperations=project.extensions.timelineOperations||[];
+ if(operation)project.extensions.timelineOperations.push(operation);
  const id=selection.kind==='segment'?selection.segment.id:selection.clip.id;
- const start=selection.kind==='segment'?selection.segment.start:selection.clip.start;
- const duration=selection.kind==='segment'?selection.segment.end-selection.segment.start:window.NLATimelineController.getClipDuration(selection.clip);
- project.extensions.timelineEdits[id]={start,duration};
  try{
   await window.NLAProjectStore.saveProject(project);
   nlaCurrentProject=project;
@@ -198,13 +204,13 @@ async function nlaSplitSelectedClip(){
  const duration=window.NLATimelineController.getClipDuration(clip),splitAt=clip.start+duration/2;
  const rootId=clip.id.replace(/-split-\d+$/,'');
  nlaCurrentProject.extensions=nlaCurrentProject.extensions||{};
- nlaCurrentProject.extensions.timelineSplits=nlaCurrentProject.extensions.timelineSplits||{};
- const splitTimes=nlaCurrentProject.extensions.timelineSplits[rootId]||[];
- const secondId=rootId+'-split-'+(splitTimes.length+1);
+ nlaCurrentProject.extensions.timelineOperations=nlaCurrentProject.extensions.timelineOperations||[];
+ const priorSplits=nlaCurrentProject.extensions.timelineOperations.filter(item=>item.type==='split'&&item.secondClipId?.startsWith(rootId+'-split-')).length;
+ const secondId=rootId+'-split-'+(priorSplits+1);
  try{
   const result=window.NLATimelineController.splitClip(nlaCurrentProject,track.id,clip.id,splitAt,secondId);
   result.project.extensions=nlaCurrentProject.extensions;
-  result.project.extensions.timelineSplits[rootId]=[...splitTimes,splitAt];
+  result.project.extensions.timelineOperations.push({type:'split',trackId:track.id,clipId:clip.id,time:splitAt,secondClipId:secondId});
   const second=result.project.timeline.tracks.find(item=>item.id===track.id).clips.find(item=>item.id===secondId);
   await window.NLAProjectStore.saveProject(result.project);
   nlaCurrentProject=result.project;
@@ -277,7 +283,10 @@ function nlaRenderTimeline(project){
     if(current.edge==='move')next=window.NLATimelineController.moveClip(nlaCurrentProject,track.id,clip.id,current.previewStart);
     else next=window.NLATimelineController.trimClip(nlaCurrentProject,track.id,clip.id,{start:current.previewStart,sourceStart:current.previewSourceStart,sourceEnd:current.previewSourceEnd});
     const updated=next.timeline.tracks.find(item=>item.id===track.id).clips.find(item=>item.id===clip.id);
-    await nlaPersistTimelineChange(next,{kind:'clip',clip:updated,label},'Timeline clip '+(current.edge==='move'?'moved':'trimmed')+' and saved.');
+    const operation=current.edge==='move'
+     ? {type:'move',trackId:track.id,clipId:clip.id,start:current.previewStart}
+     : {type:'trim',trackId:track.id,clipId:clip.id,start:current.previewStart,sourceStart:current.previewSourceStart,sourceEnd:current.previewSourceEnd};
+    await nlaPersistTimelineChange(next,{kind:'clip',clip:updated,label},'Timeline clip '+(current.edge==='move'?'moved':'trimmed')+' and saved.',operation);
    }catch(error){nlaRenderTimeline(nlaCurrentProject);msg(error.message)}
   };
   el.addEventListener('pointerup',finish);el.addEventListener('pointercancel',finish);
