@@ -81,3 +81,20 @@ test('replays stored split points with stable clip IDs', () => {
   assert.deepEqual(track.clips.map(clip => clip.start), [0, 5, 12]);
   assert.equal(model.validateProject(next).valid, true);
 });
+
+
+test('replays ordered move, split and trim operations with stable identities', () => {
+  const project = fixture();
+  const next = integration.applyStoredOperations(project, [
+    { type: 'move', trackId: 'track-audio-main', clipId: 'clip-audio-main', start: 2 },
+    { type: 'split', trackId: 'track-audio-main', clipId: 'clip-audio-main', time: 8, secondClipId: 'clip-audio-main-split-1' },
+    { type: 'trim', trackId: 'track-audio-main', clipId: 'clip-audio-main-split-1', start: 8, sourceStart: 8, sourceEnd: 14 }
+  ]);
+  const track = next.timeline.tracks.find(item => item.id === 'track-audio-main');
+  assert.equal(track.clips.length, 2);
+  assert.equal(track.clips[0].start, 2);
+  assert.equal(track.clips[1].id, 'clip-audio-main-split-1');
+  assert.equal(track.clips[1].sourceStart, 8);
+  assert.equal(track.clips[1].sourceEnd, 14);
+  assert.equal(model.validateProject(next).valid, true);
+});
