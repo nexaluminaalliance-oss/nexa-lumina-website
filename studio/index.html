@@ -245,10 +245,10 @@ function nlaRenderTimeline(project){
   const left=document.createElement('span');left.className='clip-trim-handle start';left.dataset.edge='start';left.setAttribute('aria-hidden','true');
   const right=document.createElement('span');right.className='clip-trim-handle end';right.dataset.edge='end';right.setAttribute('aria-hidden','true');
   el.append(left,right);
+  let drag=null,suppressClick=false;
   const select=()=>{nlaSelectClip({kind:'clip',clip,label});at(start)};
-  el.addEventListener('click',select);
+  el.addEventListener('click',event=>{if(suppressClick){suppressClick=false;event.preventDefault();return}select()});
   el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select()}});
-  let drag=null;
   el.addEventListener('pointerdown',event=>{
    if(event.button!==0)return;
    const edge=event.target.closest('.clip-trim-handle')?.dataset.edge||'move';
@@ -277,7 +277,9 @@ function nlaRenderTimeline(project){
   const finish=async event=>{
    if(!drag||event.pointerId!==drag.pointerId)return;
    const current=drag;drag=null;el.classList.remove('is-dragging');
+   if(event.type==='pointercancel'){nlaRenderTimeline(nlaCurrentProject);return}
    if(!current.moved)return;
+   suppressClick=true;setTimeout(()=>{suppressClick=false},0);
    try{
     let next;
     if(current.edge==='move')next=window.NLATimelineController.moveClip(nlaCurrentProject,track.id,clip.id,current.previewStart);
