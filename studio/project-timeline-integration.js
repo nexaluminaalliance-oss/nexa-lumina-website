@@ -52,6 +52,25 @@
     return next;
   }
 
+  function applyStoredSplits(project, splits) {
+    const timeline = requireDependencies();
+    let next = project;
+    for (const [rootClipId, splitTimes] of Object.entries(splits || {})) {
+      if (!Array.isArray(splitTimes)) throw new Error('Stored split points must be arrays.');
+      const track = next.timeline.tracks.find(item => item.clips.some(clip => clip.id === rootClipId));
+      if (!track) throw new Error('Stored split clip was not found: ' + rootClipId);
+      splitTimes.forEach((time, index) => {
+        const target = track.clips.find(clip => {
+          const end = clip.start + timeline.getClipDuration(clip);
+          return time > clip.start + 1e-6 && time < end - 1e-6;
+        });
+        if (!target) throw new Error('Stored split point is outside its clip: ' + time);
+        next = timeline.splitClip(next, track.id, target.id, time, rootClipId + '-split-' + (index + 1)).project;
+      });
+    }
+    return next;
+  }
+
   function applyStoredEdits(project, edits) {
     let next = project;
     const targets = [];
@@ -66,5 +85,5 @@
     return next;
   }
 
-  return { addVisualTrack, applyClipEdit, applyStoredEdits };
+  return { addVisualTrack, applyClipEdit, applyStoredSplits, applyStoredEdits };
 });
