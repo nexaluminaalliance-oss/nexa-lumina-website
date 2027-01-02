@@ -98,3 +98,20 @@ test('replays ordered move, split and trim operations with stable identities', (
   assert.equal(track.clips[1].sourceEnd, 14);
   assert.equal(model.validateProject(next).valid, true);
 });
+
+
+test('applies inspector duration relative to a split clip source start', () => {
+  const project = fixture();
+  const track = project.timeline.tracks.find(item => item.id === 'track-audio-main');
+  track.clips[0].sourceStart = 4;
+  track.clips[0].sourceEnd = 16;
+  const next = integration.applyClipEdit(project, track.id, 'clip-audio-main', {
+    start: 8,
+    duration: 2
+  });
+  const clip = next.timeline.tracks[0].clips[0];
+  assert.equal(clip.start, 8);
+  assert.equal(clip.sourceStart, 4);
+  assert.equal(clip.sourceEnd, 6);
+  assert.equal(model.validateProject(next).valid, true);
+});
