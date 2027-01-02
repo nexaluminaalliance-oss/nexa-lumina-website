@@ -24,7 +24,7 @@
   }
   function defaultSchedule(callback) {
     if (typeof requestAnimationFrame === 'function') return requestAnimationFrame(callback);
-    return setTimeout(() => callback(Date.now()), 16);
+    return setTimeout(() => callback(typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now()), 16);
   }
   function defaultCancel(handle) {
     if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(handle);
@@ -34,7 +34,7 @@
   function createPlaybackController(initialProject, options) {
     validateProject(initialProject);
     const config = options || {};
-    const now = typeof config.now === 'function' ? config.now : () => Date.now();
+    const now = typeof config.now === 'function' ? config.now : () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
     const schedule = typeof config.scheduleFrame === 'function' ? config.scheduleFrame : defaultSchedule;
     const cancel = typeof config.cancelFrame === 'function' ? config.cancelFrame : defaultCancel;
     const audio = config.audioAdapter || null;
