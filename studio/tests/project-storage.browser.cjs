@@ -100,6 +100,12 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   const restored=await page.evaluate(()=>({audio:document.querySelector('#audio').src.startsWith('data:audio/'),image:document.querySelector('#layers .layer')?.textContent||''}));
   assert.equal(restored.audio,true);
   assert.match(restored.image,/test\.png/);
+  const longProject={format:'nla-studio-project',version:2,duration:232.5,stage:{width:960,height:540},layers:[],audio:null,lyrics:[]};
+  await page.locator('#projectFile').setInputFiles({name:'long-song-project.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(longProject))});
+  await page.waitForFunction(() => Number(document.querySelector('#scrub').max)===232.5);
+  const longDuration=await page.evaluate(()=>({duration:Number(document.querySelector('#scrub').max),label:document.querySelector('.head .pill').textContent}));
+  assert.equal(longDuration.duration,232.5,'Projects longer than two minutes must retain their full duration');
+  assert.match(longDuration.label,/232.5-second project/);
   assert.deepEqual(errors,[]);
   await context.close();
 });
