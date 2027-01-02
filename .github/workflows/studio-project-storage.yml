@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/smart-production-desk-foundation
+      - feature/timeline-controller-foundation
   pull_request:
     branches:
       - main
