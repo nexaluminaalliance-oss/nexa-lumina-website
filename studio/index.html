@@ -27,7 +27,7 @@
 <section class="sect assistant"><p class="eyebrow">HEKIMA · CREATIVE DESK</p><h2>Think through the scene.</h2><div class="state"><i class="dot"></i><span id="hekimaState">Secure gateway not connected</span></div><label class="help" for="hekimaTask">What should Hekima help with?</label><select id="hekimaTask"><option value="scene_breakdown">Scene breakdown</option><option value="dialogue">Dialogue and narration</option><option value="continuity">Story continuity check</option><option value="visual_brief">Visual brief for the animator</option></select><textarea id="hekimaBrief" placeholder="Describe the scene, characters, intention or problem…"></textarea><label class="help" for="hekimaEndpoint">Cloudflare Worker URL</label><input id="hekimaEndpoint" type="url" inputmode="url" placeholder="https://your-worker.workers.dev" style="width:100%;background:#0f1913;border:1px solid var(--l);border-radius:6px;color:white;padding:9px;font-size:11px"><button class="btn" id="saveHekimaEndpoint">Save gateway address</button><div id="hekimaTurnstile" style="margin:10px 0;min-height:65px"></div><button class="btn primary" id="prepareHekima">Send to Hekima</button><div class="help" id="hekimaNote">Connect your deployed Hekima gateway. The DeepSeek key must remain a Cloudflare secret.</div><pre id="hekimaResult" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.5;color:#f1f2ed;background:#0f1913;border:1px solid var(--l);border-radius:7px;padding:10px;max-height:260px;overflow:auto"></pre></section>
 <section class="sect"><p class="eyebrow">PROJECT</p><div class="stack"><button class="btn primary" id="save">↓ Save project file</button><button class="btn" id="open">↑ Open project file</button><button class="btn" id="export">● Export video (WebM)</button></div><input id="projectFile" type="file" accept=".json,application/json" hidden><p class="help">Your work stays on this device unless you export a project file. Keep backups of important projects.</p></section></aside></main>
 <footer><span>NEXA LUMINA STUDIO</span><span>Built for small screens · Your work, your files</span></footer><div id="toast" role="status" aria-live="polite"></div>
-<script src="./project-model.js"></script><script src="./project-store.js"></script>
+<script src="./project-model.js"></script><script src="./project-store.js"></script><script src="./timeline-controller.js"></script><script src="./project-timeline-integration.js"></script>
 <script>
 (()=>{const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');let D=5,items=[],pick=null,t=0,run=false,raf=0,last=0,drag=null,toastTimer,lyrics=[],audioData='',audioName='';const id=()=>Math.random().toString(36).slice(2,10),msg=s=>{const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2300)},sel=()=>items.find(a=>a.id===pick),base=()=>[{t:0,x:480,y:270,s:1,r:0,o:1},{t:D,x:480,y:270,s:1,r:0,o:1}];
 function pose(a,z){let k=[...a.k].sort((u,v)=>u.t-v.t);if(z<=k[0].t)return k[0];if(z>=k[k.length-1].t)return k[k.length-1];let i=0;while(i<k.length-1&&z>k[i+1].t)i++;let A=k[i],B=k[i+1],p=(z-A.t)/(B.t-A.t||1),q={t:z};['x','y','s','r','o'].forEach(v=>q[v]=A[v]+(B[v]-A[v])*p);return q}
@@ -68,8 +68,9 @@ function nlaBlobDataUrl(blob){return new Promise((resolve,reject)=>{const reader
 function nlaLegacyLayerWithoutSource(layer,storageKey){const copy={...layer};delete copy.src;delete copy.img;if(storageKey)copy.assetStorageKey=storageKey;return copy}
 async function nlaBuildStoredProject(snapshot){
  const model=window.NLAProjectModel,store=window.NLAProjectStore;
- if(!model||!store)throw new Error('Production project modules did not load.');
- const project=model.adaptV2(snapshot,{title:audioName||'Untitled production'});
+ const integration=window.NLATimelineProjectIntegration;
+ if(!model||!store||!integration||!window.NLATimelineController)throw new Error('Production project modules did not load.');
+ let project=model.adaptV2(snapshot,{title:audioName||'Untitled production'});
  project.id=NLA_CURRENT_PROJECT_ID;
  project.metadata.title=(audioName||'Untitled production').replace(/\\.[^.]+$/,'').slice(0,80)||'Untitled production';
  project.metadata.productionType='podcast';
@@ -97,17 +98,12 @@ async function nlaBuildStoredProject(snapshot){
   }else layerRecords.push(nlaLegacyLayerWithoutSource(layer,null));
  }
  const visualAssets=project.assets.filter(asset=>asset.kind==='image');
- if(visualAssets.length){
-  const videoTrack=model.createTrack('video','Visuals');videoTrack.id='track-video-main';
-  visualAssets.forEach((asset,index)=>videoTrack.clips.push(model.createClip(asset,{start:0,sourceStart:0,sourceEnd:project.timeline.duration||D})));
-  videoTrack.clips.forEach((clip,index)=>{clip.id='clip-video-'+index});
-  project.timeline.tracks.push(videoTrack);
- }
+ if(visualAssets.length)project=integration.addVisualTrack(project,visualAssets.map(asset=>asset.id),project.timeline.duration||D);
  project.extensions.legacyStudioV2={layers:layerRecords,lyrics:Array.isArray(snapshot.lyrics)?snapshot.lyrics:[]};
  const previous=await store.getProject(NLA_CURRENT_PROJECT_ID);
  if(previous?.extensions?.timelineEdits)project.extensions.timelineEdits=previous.extensions.timelineEdits;
  const edits=project.extensions.timelineEdits||{};
- for(const track of project.timeline.tracks)for(const clip of track.clips){const edit=edits[clip.id];if(edit){clip.start=edit.start;clip.sourceEnd=(Number(clip.sourceStart)||0)+edit.duration}}
+ project=integration.applyStoredEdits(project,edits);
  for(const segment of project.transcript.segments){const edit=edits[segment.id];if(edit){segment.start=edit.start;segment.end=edit.start+edit.duration}}
  delete project.extensions.legacyAudioDataUrl;
  project.transcript.segments=(snapshot.lyrics||[]).map((line,index)=>({id:'segment-'+index,text:String(line.text||''),start:Number(line.start)||0,end:Number(line.end)||0}));
@@ -139,9 +135,13 @@ async function nlaApplyClipEdit(){
  if(nlaSelectedClip.kind==='segment'){
   nlaSelectedClip.segment.start=start;nlaSelectedClip.segment.end=start+duration;
  }else{
-  const clip=nlaSelectedClip.clip,sourceLength=Math.max(.1,(Number(clip.sourceEnd)||duration)-(Number(clip.sourceStart)||0));
-  if(duration>sourceLength+.05){msg('This clip cannot be longer than its source media.');return}
-  clip.start=start;clip.sourceEnd=(Number(clip.sourceStart)||0)+duration;
+  try{
+   const track=nlaCurrentProject.timeline.tracks.find(item=>item.clips.some(clip=>clip.id===nlaSelectedClip.clip.id));
+   if(!track)throw new Error('Selected timeline track was not found.');
+   nlaCurrentProject=window.NLATimelineProjectIntegration.applyClipEdit(nlaCurrentProject,track.id,nlaSelectedClip.clip.id,{start,duration});
+   const updated=nlaCurrentProject.timeline.tracks.find(item=>item.id===track.id).clips.find(item=>item.id===nlaSelectedClip.clip.id);
+   nlaSelectedClip={kind:'clip',clip:updated,label:nlaSelectedClip.label};
+  }catch(error){msg(error.message);return}
  }
  nlaCurrentProject.metadata.updatedAt=new Date().toISOString();
  nlaCurrentProject.extensions=nlaCurrentProject.extensions||{};
