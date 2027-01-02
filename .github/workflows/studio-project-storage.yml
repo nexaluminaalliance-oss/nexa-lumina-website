@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/smart-production-desk-foundation
+      - feature/smart-production-project-library
   pull_request:
     branches:
       - main
+      - feature/smart-production-desk-foundation
     paths:
       - 'studio/**'
       - 'scripts/validate-studio.mjs'

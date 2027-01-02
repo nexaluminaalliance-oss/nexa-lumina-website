@@ -100,6 +100,33 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   const restored=await page.evaluate(()=>({audio:document.querySelector('#audio').src.startsWith('data:audio/'),image:document.querySelector('#layers .layer')?.textContent||''}));
   assert.equal(restored.audio,true);
   assert.match(restored.image,/test\.png/);
+  await page.locator('[data-workspace-tab="project"]').click();
+  await page.waitForSelector('#createProductionProject');
+  await page.locator('#libraryProjectTitle').fill('Second production');
+  await page.locator('#libraryProjectType').selectOption('music');
+  await page.locator('#createProductionProject').click();
+  await page.waitForFunction(async () => {
+    const id = window.NLAStudioProjectAPI.getCurrentId();
+    return id !== 'studio-current-project' && !!await NLAProjectStore.getProject(id);
+  }, null, { timeout: 10000 });
+  const libraryState = await page.evaluate(async () => {
+    const projects = await NLAProjectStore.listProjects();
+    return {
+      ids: projects.map(project => project.id),
+      second: projects.find(project => project.metadata.title === 'Second production'),
+      first: await NLAProjectStore.getProject('studio-current-project'),
+      currentId: window.NLAStudioProjectAPI.getCurrentId(),
+      status: document.querySelector('#projectLibraryStatus')?.textContent || '',
+      storageEvents: window.__storageEvents || []
+    };
+  });
+  assert.equal(new Set(libraryState.ids).size, 2, 'each production must have a separate stable ID: '+JSON.stringify(libraryState));
+  assert.equal(libraryState.second.metadata.productionType, 'music');
+  assert.equal(libraryState.first.metadata.productionType, 'general');
+  assert.ok(libraryState.first.assets.length > 0, 'creating another project must not overwrite the first project media');
+  await page.locator('#libraryProjectSelect').selectOption('studio-current-project');
+  await page.locator('#openProductionProject').click();
+  await page.waitForFunction(() => document.querySelector('#audioInfo').textContent.includes('restored automatically'));
   assert.deepEqual(errors,[]);
   await context.close();
 });

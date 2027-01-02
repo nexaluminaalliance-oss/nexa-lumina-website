@@ -58,7 +58,8 @@ audio.addEventListener('timeupdate',()=>{if(run&&Math.abs(audio.currentTime-t)>.
 
 /* Smart Production Desk persistence. The previous v2 recovery database is read-only fallback. */
 const NLA_LEGACY_DB='nla-studio-local',NLA_LEGACY_STORE='projects';
-const NLA_CURRENT_PROJECT_ID='studio-current-project';
+let NLA_CURRENT_PROJECT_ID=(()=>{try{return localStorage.getItem('nla-active-project-id')||'studio-current-project'}catch{return 'studio-current-project'}})();
+let nlaProjectTitle='Untitled production',nlaProductionType='general';
 let nlaSaveTimer=0,nlaRestoring=false,nlaStoreQueue=Promise.resolve(),nlaAssetSignatures=new Map();
 let nlaCurrentProject=null,nlaSelectedClip=null,nlaRecoveryPending=true;
 function nlaOpenLegacyDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(NLA_LEGACY_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(NLA_LEGACY_STORE))db.createObjectStore(NLA_LEGACY_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -71,8 +72,8 @@ async function nlaBuildStoredProject(snapshot){
  if(!model||!store)throw new Error('Production project modules did not load.');
  const project=model.adaptV2(snapshot,{title:audioName||'Untitled production'});
  project.id=NLA_CURRENT_PROJECT_ID;
- project.metadata.title=(audioName||'Untitled production').replace(/\\.[^.]+$/,'').slice(0,80)||'Untitled production';
- project.metadata.productionType='podcast';
+ project.metadata.title=(nlaProjectTitle||audioName||'Untitled production').slice(0,80)||'Untitled production';
+ project.metadata.productionType=nlaProductionType||'general';
  project.timeline.tracks.forEach((track,ti)=>{
   track.id=track.kind==='audio'?'track-audio-main':'track-'+track.kind+'-'+ti;
   track.clips.forEach((clip,ci)=>{clip.id=track.kind==='audio'&&ci===0?'clip-audio-main':'clip-'+track.kind+'-'+ci});
@@ -81,7 +82,7 @@ async function nlaBuildStoredProject(snapshot){
  const assetsToWrite=[];
  const audioAsset=project.assets.find(asset=>asset.kind==='audio');
  if(audioAsset&&snapshot.audio?.dataUrl){
-  const generatedAudioId=audioAsset.id;audioAsset.id='asset-audio-current';audioAsset.storageKey=audioAsset.id;
+  const generatedAudioId=audioAsset.id;audioAsset.id=NLA_CURRENT_PROJECT_ID+'-asset-audio-main';audioAsset.storageKey=audioAsset.id;
   project.timeline.tracks.forEach(track=>track.clips.forEach(clip=>{if(clip.assetId===generatedAudioId)clip.assetId=audioAsset.id}));
   const blob=await nlaDataUrlBlob(snapshot.audio.dataUrl);
   audioAsset.mimeType=blob.type||'application/octet-stream';audioAsset.size=blob.size;
@@ -90,7 +91,7 @@ async function nlaBuildStoredProject(snapshot){
  const layerRecords=[];
  for(const layer of snapshot.layers){
   if(layer.type==='image'&&layer.src){
-   const assetId='asset-'+layer.id,blob=await nlaDataUrlBlob(layer.src);
+   const assetId=NLA_CURRENT_PROJECT_ID+'-asset-'+layer.id,blob=await nlaDataUrlBlob(layer.src);
    const asset={id:assetId,kind:'image',name:layer.name||'Image',mimeType:blob.type||'application/octet-stream',storageKey:assetId,size:blob.size,duration:null};
    project.assets.push(asset);assetsToWrite.push({id:assetId,blob,source:layer.src,metadata:{projectId:project.id,kind:'image',name:asset.name,mimeType:asset.mimeType,size:blob.size}});
    layerRecords.push(nlaLegacyLayerWithoutSource(layer,assetId));
@@ -233,12 +234,16 @@ async function nlaRestoreSnapshot(d){
   pick=items[0]?.id||null;list();renderLyrics();at(0);return true;
  }finally{nlaRestoring=false}
 }
-async function nlaRestoreLocal(){
+async function nlaRestoreLocal(projectId){
+ if(projectId){NLA_CURRENT_PROJECT_ID=projectId;try{localStorage.setItem('nla-active-project-id',projectId)}catch{}}
+ nlaRecoveryPending=true;
  try{
   const store=window.NLAProjectStore;
   if(store){
    const project=await store.getProject(NLA_CURRENT_PROJECT_ID);
    if(project&&project.format==='nla-production-project'&&project.version===3){
+    nlaProjectTitle=project.metadata?.title||'Untitled production';
+    nlaProductionType=project.metadata?.productionType||'general';
     const legacy=project.extensions?.legacyStudioV2;
     if(legacy&&Array.isArray(legacy.layers)){
      const layers=[];
@@ -267,7 +272,7 @@ async function nlaRestoreLocal(){
     }
    }
   }
-  const old=await nlaReadLegacy();
+  const old=NLA_CURRENT_PROJECT_ID==='studio-current-project'?await nlaReadLegacy():null;
   if(old&&await nlaRestoreSnapshot(old)){
    const badge=$('status');if(badge)badge.textContent='Previous project recovered · upgrading storage';
    msg('Previous project recovered. New storage will take over as you edit.');
@@ -279,9 +284,71 @@ async function nlaRestoreLocal(){
   console.warn('NLA production restore failed',err);msg('Could not fully restore the saved project. Your previous backup was not deleted.');
  }finally{
   nlaRecoveryPending=false;
+  window.dispatchEvent(new Event('nla-project-library-change'));
  }
 }
 const nlaOriginalDraw=draw;draw=function(){nlaOriginalDraw();if(!run&&!nlaRecoveryPending)nlaSaveLocal()};
+window.NLAStudioProjectAPI={
+ async listProjects(){return window.NLAProjectStore.listProjects()},
+ getCurrent(){return nlaCurrentProject},
+ getCurrentId(){return NLA_CURRENT_PROJECT_ID},
+ async createProject(title,productionType){
+  const cleanTitle=String(title||'').trim().slice(0,80);
+  if(!cleanTitle)throw new Error('Give this production a title first.');
+  const allowed=['podcast','music','story','education','business','general'];
+  const type=allowed.includes(productionType)?productionType:'general';
+  clearTimeout(nlaSaveTimer);
+  await nlaStoreQueue;
+  const previousId=NLA_CURRENT_PROJECT_ID;
+  if(nlaCurrentProject&&!nlaRecoveryPending)await nlaBuildStoredProject(data());
+  const fresh=window.NLAProjectModel.createProject({title:cleanTitle,productionType:type});
+  NLA_CURRENT_PROJECT_ID=fresh.id;
+  nlaProjectTitle=cleanTitle;nlaProductionType=type;
+  items=[];pick=null;lyrics=[];audioData='';audioName='';t=0;D=5;run=false;
+  $('audio').pause();$('audio').removeAttribute('src');$('audio').load();
+  $('audioInfo').textContent='No audio loaded.';
+  $('scrub').max=D;$('scrub').value=0;$('tm').textContent='0.0';
+  document.querySelector('.head .pill').textContent='5-second scene';
+  $('tm').nextSibling.textContent=' / 5.0 sec';
+  try{
+   const project=await nlaBuildStoredProject(data());
+   if(project.id!==fresh.id)throw new Error('The new production ID changed during save.');
+   await window.NLAProjectStore.saveProject(project);
+   try{localStorage.setItem('nla-active-project-id',fresh.id)}catch{}
+   nlaRenderTimeline(project);list();renderLyrics();draw();
+   $('status').textContent='New production created';
+   window.dispatchEvent(new Event('nla-project-library-change'));
+   return project;
+  }catch(error){
+   NLA_CURRENT_PROJECT_ID=previousId;
+   try{localStorage.setItem('nla-active-project-id',previousId)}catch{}
+   throw error;
+  }
+ },
+ async openProject(projectId){
+  if(!projectId)throw new Error('Choose a production to open.');
+  clearTimeout(nlaSaveTimer);
+  await nlaStoreQueue;
+  if(nlaCurrentProject&&!nlaRecoveryPending)await nlaBuildStoredProject(data());
+  await nlaRestoreLocal(projectId);
+  return nlaCurrentProject;
+ },
+ async updateCurrent(title,productionType){
+  if(!nlaCurrentProject)throw new Error('There is no open production.');
+  const cleanTitle=String(title||'').trim().slice(0,80);
+  if(!cleanTitle)throw new Error('Production title cannot be empty.');
+  const allowed=['podcast','music','story','education','business','general'];
+  nlaProjectTitle=cleanTitle;
+  nlaProductionType=allowed.includes(productionType)?productionType:'general';
+  nlaCurrentProject.metadata.title=nlaProjectTitle;
+  nlaCurrentProject.metadata.productionType=nlaProductionType;
+  nlaCurrentProject.metadata.updatedAt=new Date().toISOString();
+  await window.NLAProjectStore.saveProject(nlaCurrentProject);
+  nlaRenderTimeline(nlaCurrentProject);
+  $('status').textContent='Production details saved';
+  return nlaCurrentProject;
+ }
+};
 nlaRenderTimeline(null);
 window.addEventListener('pagehide',()=>{if(!nlaRestoring){try{localStorage.setItem('nla-studio-last-project',JSON.stringify(data()))}catch{}}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').then(()=>$('status').textContent='Installable workspace').catch(()=>{});at(0);list();renderLyrics();nlaRestoreLocal();

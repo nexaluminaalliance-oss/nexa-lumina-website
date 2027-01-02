@@ -78,6 +78,23 @@ test('Studio connects new storage and retains the v2 recovery fallback', () => {
   assert.match(html, /assetStorageKey/);
 });
 
+test('supports a device-local library of independently identified productions', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /let NLA_CURRENT_PROJECT_ID=/);
+  assert.match(html, /nla-active-project-id/);
+  assert.match(html, /project\.metadata\.productionType=nlaProductionType/);
+  assert.match(html, /NLAStudioProjectAPI/);
+  assert.match(html, /async createProject\(title,productionType\)/);
+  assert.match(html, /async openProject\(projectId\)/);
+  assert.match(html, /NLA_CURRENT_PROJECT_ID\+'-asset-audio-main'/);
+  assert.match(html, /NLA_CURRENT_PROJECT_ID\+'-asset-'\+layer\.id/);
+  const shell = fs.readFileSync(require('node:path').join(__dirname, '..', 'workspace-shell.js'), 'utf8');
+  for (const id of ['libraryProjectTitle','libraryProjectType','libraryProjectSelect','createProductionProject','openProductionProject','saveProductionDetails']) {
+    assert.match(shell, new RegExp(id));
+  }
+});
+
 test('renders visible video, text and audio timeline lanes from the stored project', () => {
   const fs = require('node:fs');
   const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
