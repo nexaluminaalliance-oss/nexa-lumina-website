@@ -92,6 +92,17 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   assert.equal(stored.project.assets.length,2);
   assert.ok(stored.records.every(r=>r.blob&&r.size>0),'each media asset must be stored as a Blob');
   assert.equal(JSON.stringify(stored.project).includes('data:audio/'),false,'project metadata must not embed the audio data URL');
+  assert.ok(await page.evaluate(() => !!window.NLATimelineController && !!window.NLATimelineProjectIntegration));
+  await page.locator('#audioLane .lane-clip').click();
+  await page.locator('#clipStart').fill('0.2');
+  await page.locator('#clipDuration').fill('0.5');
+  await page.locator('#applyClipEdit').click();
+  await page.waitForFunction(async () => {
+    const project = await window.NLAProjectStore.getProject('studio-current-project');
+    const track = project?.timeline?.tracks?.find(item => item.id === 'track-audio-main');
+    const clip = track?.clips?.find(item => item.id === 'clip-audio-main');
+    return !!clip && Math.abs(clip.start - 0.2) < 0.001 && Math.abs(clip.sourceEnd - 0.5) < 0.001;
+  }, null, { timeout: 10000 });
   await page.reload();
   await page.waitForTimeout(1500);
   const restoreState=await page.evaluate(()=>({status:document.querySelector('#status').textContent,audioInfo:document.querySelector('#audioInfo').textContent,toast:document.querySelector('#toast')?.textContent||'',layers:document.querySelectorAll('#layers .layer').length}));
@@ -100,6 +111,14 @@ test('Android-sized Chromium saves and restores project metadata and media Blobs
   const restored=await page.evaluate(()=>({audio:document.querySelector('#audio').src.startsWith('data:audio/'),image:document.querySelector('#layers .layer')?.textContent||''}));
   assert.equal(restored.audio,true);
   assert.match(restored.image,/test\.png/);
+  const restoredTimeline = await page.evaluate(async () => {
+    const project = await NLAProjectStore.getProject('studio-current-project');
+    const track = project.timeline.tracks.find(item => item.id === 'track-audio-main');
+    const clip = track.clips.find(item => item.id === 'clip-audio-main');
+    return { start: clip.start, sourceEnd: clip.sourceEnd };
+  });
+  assert.ok(Math.abs(restoredTimeline.start - 0.2) < 0.001, 'edited clip start must survive save and reopen');
+  assert.ok(Math.abs(restoredTimeline.sourceEnd - 0.5) < 0.001, 'edited clip duration must survive save and reopen');
   assert.deepEqual(errors,[]);
   await context.close();
 });
