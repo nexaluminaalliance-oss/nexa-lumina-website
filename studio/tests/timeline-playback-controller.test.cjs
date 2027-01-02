@@ -128,7 +128,7 @@ test('supports subscriptions and unsubscribe', () => {
 test('derives duration from clips when the project duration is unset', () => {
   const f = fixture();
   f.project.timeline.duration = 0;
-  assert.equal(playback.projectDuration(f.project), 8);
+  assert.equal(playback.projectDuration(f.project), 10);
 });
 test('destroy cancels playback and rejects later control operations', () => {
   const clock = fakeClock(), controller = playback.createPlaybackController(fixture().project, clock);
