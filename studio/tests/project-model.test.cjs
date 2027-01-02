@@ -92,12 +92,13 @@ test('renders visible video, text and audio timeline lanes from the stored proje
 test('timeline clips are keyboard-accessible controls with seek and selection actions', () => {
   const fs = require('node:fs');
   const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(html, /document\.createElement\('button'\)/);
+  assert.match(html, /el\.setAttribute\('role','button'\)/);
   assert.match(html, /setAttribute\('aria-label'/);
-  assert.match(html, /addEventListener\('click',\(\)=>onSelect\?\.\(\)\)/);
+  assert.match(html, /addEventListener\('click',event=>\{if\(suppressClick\)/);
+  assert.match(html, /addEventListener\('keydown',event=>\{if\(event\.key==='Enter'/);
   assert.match(html, /if\(track\.kind==='audio'/);
   assert.match(html, /if\(track\.kind==='video'/);
-  assert.match(html, /'text-clip',\(\)=>\{nlaSelectClip/);
+  assert.match(html, /className='lane-clip text-clip'/);
 });
 
 test('timeline clip editor validates, applies and persists timing edits', () => {
